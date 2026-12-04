@@ -10,6 +10,7 @@ use std::sync::{Arc, Mutex};
 enum TrayAction {
     Toggle,
     SelectFavorite(u16),
+    SelectScene(usize),
     SelectShortcut(String),
     SelectOption(String, usize),
     SetIconStyle(TrayIconStyle),
@@ -49,6 +50,8 @@ pub struct TrayShortcut {
 }
 
 pub type TrayShortcutsState = Arc<Mutex<Vec<TrayShortcut>>>;
+/// Names of the saved scenes, in order.
+pub type TrayScenesState = Arc<Mutex<Vec<String>>>;
 pub type TrayWindowVisibleState = Arc<Mutex<bool>>;
 
 #[derive(Clone, Debug)]
@@ -72,6 +75,7 @@ impl Default for TrayChoiceState {
 
 pub type TrayChoiceStateHandle = Arc<Mutex<TrayChoiceState>>;
 type SelectFavoriteCallback = Rc<dyn Fn(u16)>;
+type SelectSceneCallback = Rc<dyn Fn(usize)>;
 type SelectShortcutCallback = Rc<dyn Fn(&str)>;
 type SelectOptionCallback = Rc<dyn Fn(&str, usize)>;
 
@@ -79,11 +83,28 @@ struct TitanTray {
     tx: async_channel::Sender<TrayAction>,
     lang: AppLang,
     favorites: TrayFavoritesState,
+    scenes: TrayScenesState,
     active_mode: TrayActiveModeState,
     shortcuts: TrayShortcutsState,
     window_visible: TrayWindowVisibleState,
     choices: TrayChoiceStateHandle,
     icon_style: TrayIconStyle,
+    /// No group submenus: the favorite settings sit in the main menu (the COSMIC panel opens one level only).
+    flat: bool,
+}
+
+/// The COSMIC panel shows a submenu inline and never opens a submenu inside it, so there the menu is one level deep.
+fn panel_is_cosmic() -> bool {
+    std::env::var("XDG_CURRENT_DESKTOP").is_ok_and(|desktop| desktop.to_uppercase().contains("COSMIC"))
+}
+
+/// Adds the settings of a group: as one submenu, or (flat menu) directly into the main menu.
+fn push_group(items: &mut Vec<ksni::MenuItem<TitanTray>>, flat: bool, label: String, submenu: Vec<ksni::MenuItem<TitanTray>>) {
+    if flat {
+        items.extend(submenu);
+    } else {
+        items.push(ksni::menu::SubMenu { label, submenu, ..Default::default() }.into());
+    }
 }
 
 /// Monochrome copies of the app icon: the theme-colored path (`ColorScheme-Text`) gets a fixed fill.
@@ -182,7 +203,8 @@ fn choices_for(id: &str) -> Option<&'static [&'static str]> {
         "output_range" => Some(&["Auto", "Limited", "Full"]),
         "power_saving" => Some(&["Off", "Lvl 1", "Lvl 2"]),
         "power_led" => Some(&["Off", "Lvl 1", "Lvl 2", "Lvl 3"]),
-        "input_source" | "source" => Some(&["DisplayPort", "USB-C", "HDMI 1", "HDMI 2"]),
+        // The same order as the input list in the window (index = position in that list).
+        "input_source" | "source" => Some(&["Auto", "DisplayPort", "USB-C", "HDMI 1", "HDMI 2"]),
         _ => None,
     }
 }
@@ -261,6 +283,33 @@ impl ksni::Tray for TitanTray {
             .unwrap_or_default();
         let window_visible = self.window_visible.lock().map(|state| *state).unwrap_or(false);
         let choices = self.choices.lock().map(|choices| choices.clone()).unwrap_or_default();
+        let scenes = self.scenes.lock().map(|scenes| scenes.clone()).unwrap_or_default();
+
+        if !scenes.is_empty() {
+            let submenu = scenes
+                .into_iter()
+                .enumerate()
+                .map(|(index, name)| {
+                    StandardItem {
+                        label: name,
+                        activate: Box::new(move |this: &mut Self| {
+                            let _ = this.tx.send_blocking(TrayAction::SelectScene(index));
+                        }),
+                        ..Default::default()
+                    }
+                    .into()
+                })
+                .collect();
+            items.push(
+                SubMenu {
+                    label: tr(&self.lang, "tray_scenes"),
+                    submenu,
+                    ..Default::default()
+                }
+                .into(),
+            );
+            items.push(ksni::MenuItem::Separator);
+        }
 
         for favorite in favorites {
             let checked = active_mode == Some(favorite.mode);
@@ -310,14 +359,7 @@ impl ksni::Tray for TitanTray {
                     .into()
                 })
                 .collect();
-            items.push(
-                SubMenu {
-                    label: tr(&self.lang, "tray_sliders"),
-                    submenu,
-                    ..Default::default()
-                }
-                .into(),
-            );
+            push_group(&mut items, self.flat, tr(&self.lang, "tray_sliders"), submenu);
         }
 
         let choice_shortcuts: Vec<_> = shortcuts
@@ -377,14 +419,7 @@ impl ksni::Tray for TitanTray {
                     }
                 })
                 .collect();
-            items.push(
-                SubMenu {
-                    label: tr(&self.lang, "tray_options"),
-                    submenu,
-                    ..Default::default()
-                }
-                .into(),
-            );
+            push_group(&mut items, self.flat, tr(&self.lang, "tray_options"), submenu);
         }
 
         let toggle_shortcuts: Vec<_> = shortcuts
@@ -411,14 +446,7 @@ impl ksni::Tray for TitanTray {
                     .into()
                 })
                 .collect();
-            items.push(
-                SubMenu {
-                    label: tr(&self.lang, "tray_toggles"),
-                    submenu,
-                    ..Default::default()
-                }
-                .into(),
-            );
+            push_group(&mut items, self.flat, tr(&self.lang, "tray_toggles"), submenu);
         }
 
         if !items.is_empty() {
@@ -459,11 +487,13 @@ pub fn setup_tray(
     hold_guard: gtk4::gio::ApplicationHoldGuard,
     lang: AppLang,
     favorites: TrayFavoritesState,
+    scenes: TrayScenesState,
     active_mode: TrayActiveModeState,
     shortcuts: TrayShortcutsState,
     window_visible: TrayWindowVisibleState,
     choices: TrayChoiceStateHandle,
     icon_style: TrayIconStyle,
+    on_select_scene: SelectSceneCallback,
     on_select_favorite: SelectFavoriteCallback,
     on_select_shortcut: SelectShortcutCallback,
     on_select_option: SelectOptionCallback,
@@ -475,11 +505,13 @@ pub fn setup_tray(
         tx,
         lang,
         favorites,
+        scenes,
         active_mode,
         shortcuts,
         window_visible,
         choices,
         icon_style,
+        flat: panel_is_cosmic(),
     };
     let handle = tray.spawn().expect("Nie można utworzyć ikony tray");
 
@@ -503,6 +535,9 @@ pub fn setup_tray(
                 }
                 TrayAction::SelectFavorite(mode) => {
                     on_select_favorite(mode);
+                }
+                TrayAction::SelectScene(index) => {
+                    on_select_scene(index);
                 }
                 TrayAction::SelectShortcut(id) => {
                     on_select_shortcut(&id);

@@ -81,6 +81,12 @@ Adw.ApplicationWindow window {
         }
 
         [top]
+        Adw.Banner monitor_banner {
+          title: "Monitor nie odpowiada (pokazuje inne wejście?). Przełącz go na ten komputer, aplikacja połączy się sama";
+          revealed: false;
+        }
+
+        [top]
         Gtk.ScrolledWindow tabs_scroller {
           visible: false;
           vscrollbar-policy: never;
@@ -156,7 +162,30 @@ Adw.ApplicationWindow window {
             };
           }
 
-          // ─────────────────────────── 2. PICTURE MODE (settings saved in the profile) ───────────────────────────
+          // ─────────────────────────── 2. SCENES ───────────────────────────
+          Gtk.StackPage {
+            name: "scenes";
+            title: "Sceny";
+            icon-name: "view-list-symbolic";
+
+            child: Adw.PreferencesPage {
+              Adw.PreferencesGroup {
+                title: "Sceny";
+                description: "Zestaw ustawień monitora pod jedną nazwą, np. praca, gaming, film. Scenę można zastosować tutaj, z menu w zasobniku, a także przełączyć nią wejście (na końcu: powrót z innego wejścia jest możliwy tylko przyciskami monitora)";
+
+                Adw.ButtonRow scene_save {
+                  title: "Zapisz bieżące ustawienia jako scenę…";
+                  start-icon-name: "list-add-symbolic";
+                }
+              }
+
+              Adw.PreferencesGroup scene_list {
+                title: "Zapisane sceny";
+              }
+            };
+          }
+
+          // ─────────────────────────── 3. PICTURE MODE (settings saved in the profile) ───────────────────────────
           Gtk.StackPage {
             name: "profile";
             title: "Tryb obrazu";
@@ -430,7 +459,7 @@ Adw.ApplicationWindow window {
             };
           }
 
-          // ─────────────────────────── 3. GAMING ───────────────────────────
+          // ─────────────────────────── 4. GAMING ───────────────────────────
           Gtk.StackPage {
             name: "gaming";
             title: "Gaming";
@@ -689,7 +718,7 @@ Adw.ApplicationWindow window {
             };
           }
 
-          // ─────────────────────────── 4. INPUTS, AUDIO AND PIP ───────────────────────────
+          // ─────────────────────────── 5. INPUTS, AUDIO AND PIP ───────────────────────────
           Gtk.StackPage {
             name: "inputs";
             title: "Wejścia i dźwięk";
@@ -698,6 +727,12 @@ Adw.ApplicationWindow window {
             child: Adw.PreferencesPage {
               Adw.PreferencesGroup {
                 title: "Sygnał";
+
+                Adw.SwitchRow light_sensor {
+                  title: "Czujnik światła";
+                  subtitle: "Przełącznik czujnika światła (kod DA przez 99, jak w programie producenta). Niesprawdzony na prawdziwym monitorze: model P275MV PLUS go nie obsługuje";
+                  visible: false;
+                }
 
                 Adw.ComboRow input_select {
                   title: "Źródło sygnału";
@@ -804,7 +839,7 @@ Adw.ApplicationWindow window {
             };
           }
 
-          // ─────────────────────────── 5. LIGHTING ───────────────────────────
+          // ─────────────────────────── 6. LIGHTING ───────────────────────────
           Gtk.StackPage {
             name: "lighting";
             title: "Oświetlenie";
@@ -891,7 +926,7 @@ Adw.ApplicationWindow window {
             };
           }
 
-          // ─────────────────────────── 6. MONITOR ───────────────────────────
+          // ─────────────────────────── 7. MONITOR ───────────────────────────
           Gtk.StackPage {
             name: "monitor";
             title: "Monitor";
@@ -977,6 +1012,22 @@ Adw.ApplicationWindow window {
                 Adw.ButtonRow power_off {
                   title: "Wyłącz monitor";
                   start-icon-name: "system-shutdown-symbolic";
+                }
+              }
+
+              Adw.PreferencesGroup linked_group {
+                title: "Połączone ekrany";
+                description: "Suwak jasności steruje też zaznaczonymi ekranami";
+                visible: false;
+              }
+
+              Adw.PreferencesGroup ambient_group {
+                title: "Jasność automatyczna";
+                visible: false;
+
+                Adw.SwitchRow row_auto_brightness {
+                  title: "Według czujnika światła laptopa";
+                  subtitle: "Jasność monitora i połączonych ekranów dopasowuje się do oświetlenia pokoju. Ręczna zmiana suwakiem działa do następnej zmiany oświetlenia";
                 }
               }
 
@@ -1069,7 +1120,7 @@ Adw.PreferencesDialog prefs_dialog {
 
       Adw.ComboRow pref_language {
         title: "Język aplikacji";
-        model: Gtk.StringList { strings [ "Systemowy", "English", "Polski" ] };
+        model: Gtk.StringList { strings [ "Systemowy" ] };
       }
 
       Adw.ComboRow pref_theme {

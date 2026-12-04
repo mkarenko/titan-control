@@ -1,0 +1,251 @@
+# ไทย: translations of the English texts (machine-translated, corrections welcome). Format: English<TAB>translation
+6-axis color	สี 6 แกน
+A set of monitor settings under one name, e.g. work, gaming, movie. Apply a scene here or from the tray menu; it can also switch the input (last: switching back from another input is only possible with the monitor's buttons)	ชุดการตั้งค่าจอภาพภายใต้ชื่อเดียว เช่น ทำงาน เล่นเกม ดูหนัง ใช้ฉากได้ที่นี่หรือจากเมนูถาดระบบ และฉากยังสลับอินพุตได้ด้วย (ทำเป็นขั้นสุดท้าย: การสลับกลับจากอินพุตอื่นทำได้ด้วยปุ่มบนจอภาพเท่านั้น)
+About	เกี่ยวกับ
+Active mode	โหมดที่ใช้อยู่
+Adaptive-Sync	Adaptive-Sync
+All monitor settings return to their factory values.	การตั้งค่าทั้งหมดของจอภาพจะกลับเป็นค่าจากโรงงาน
+App language	ภาษาของแอป
+Appearance	รูปลักษณ์
+Apply automatically at (HH:MM, empty = manual only)	ใช้อัตโนมัติเวลา (ชช:นน เว้นว่าง = ทำเองเท่านั้น)
+Apply the scene	ใช้ฉาก
+Arabic	อาหรับ
+Aspect ratio	สัดส่วนภาพ
+Audio	เสียง
+Audio source	แหล่งเสียง
+Backlight	ไฟพื้นหลัง
+Basic	พื้นฐาน
+Blue	น้ำเงิน
+Blue (B)	น้ำเงิน (B)
+Bottom left	ล่างซ้าย
+Bottom right	ล่างขวา
+Break reminder	เตือนให้พัก
+Brightness	ความสว่าง
+Brightness and contrast return to their factory values (90 / 50).	ความสว่างและคอนทราสต์จะกลับเป็นค่าจากโรงงาน (90 / 50)
+CR Enhance	CR Enhance
+Cancel	ยกเลิก
+Center	กึ่งกลาง
+Chinese (simplified)	จีน (ตัวย่อ)
+Chinese (traditional)	จีน (ตัวเต็ม)
+Color	สี
+Color Enhance	Color Enhance
+Color temperature	อุณหภูมิสี
+Colorful (Breathe and Plain Water only)	หลายสี (เฉพาะ Breathe และ Plain Water)
+Colorful Water effect only	เฉพาะเอฟเฟกต์ Colorful Water
+Connecting to the monitor…	กำลังเชื่อมต่อกับจอภาพ…
+Contrast	คอนทราสต์
+Crosshair	เป้าเล็ง
+Custom	กำหนดเอง
+Cyan	ฟ้าเขียว
+Cyan (C)	ฟ้าเขียว (C)
+DCR	DCR
+Dark	มืด
+Default	ค่าเริ่มต้น
+Delete	ลบ
+Detecting monitors...	กำลังตรวจหาจอภาพ...
+Display mode	โหมดการแสดงผล
+Display time (s)	เวลาแสดง (วินาที)
+Dutch	ดัตช์
+DyDs	DyDs
+Dynamic OD	Dynamic OD
+Dynamic contrast	คอนทราสต์แบบไดนามิก
+Edit the scene	แก้ไขฉาก
+Editable only for User 1–3	แก้ไขได้เฉพาะผู้ใช้ 1–3
+Effect	เอฟเฟกต์
+Effects	เอฟเฟกต์
+English	อังกฤษ
+Every action asks for confirmation	ทุกการดำเนินการจะขอการยืนยัน
+Eyeshield Reminder. Over DDC it can only be turned on (every 30 min) or off; set another interval in the OSD	การเตือน Eyeshield ผ่าน DDC เปิดได้ (ทุก 30 นาที) หรือปิดเท่านั้น ส่วนช่วงเวลาอื่นให้ตั้งใน OSD
+FPS/Hz counter	ตัวนับ FPS/Hz
+Favorites key	ปุ่มรายการโปรด
+Finnish	ฟินแลนด์
+French	ฝรั่งเศส
+Front	ด้านหน้า
+Front / rear colors	สีด้านหน้า / ด้านหลัง
+Full	เต็ม
+Game time	เวลาเล่นเกม
+Gamma	แกมมา
+General	ทั่วไป
+German	เยอรมัน
+Greek	กรีก
+Green	เขียว
+Green (G)	เขียว (G)
+HDR	HDR
+Halo Control	Halo Control
+Hawkeye Vision	Hawkeye Vision
+Hide	ซ่อน
+Highest	สูงสุด
+Hold the key to show stars next to settings and add them to the tray menu (up to 5)	กดปุ่มค้างไว้เพื่อแสดงดาวข้างการตั้งค่าและเพิ่มลงในเมนูถาดระบบ (สูงสุด 5 รายการ)
+Horizontal position	ตำแหน่งแนวนอน
+How the monitor scales the input signal. 21:9 needs a wide screen mode (e.g. 3K Wide), which the monitor does not accept over DDC	วิธีที่จอภาพปรับขนาดสัญญาณอินพุต 21:9 ต้องใช้โหมดหน้าจอกว้าง (เช่น 3K Wide) ซึ่งจอภาพไม่รับผ่าน DDC
+Hue	เฉดสี
+Information	ข้อมูล
+Input source	แหล่งอินพุต
+Inputs and audio	อินพุตและเสียง
+Installed firmware package	แพ็กเกจเฟิร์มแวร์ที่ติดตั้ง
+Italian	อิตาลี
+Japanese	ญี่ปุ่น
+Korean	เกาหลี
+LED backlight	ไฟพื้นหลัง LED
+LED brightness	ความสว่าง LED
+LED lighting	ไฟ LED
+Language	ภาษา
+Large	ใหญ่
+Level	ระดับ
+Light	สว่าง
+Lighting	ไฟส่องสว่าง
+Limited	จำกัด
+Loading cached settings...	กำลังโหลดการตั้งค่าที่บันทึกไว้...
+Local dimming	การหรี่ไฟเฉพาะจุด
+Locks buttons 2 and 3 (Custom 1 / Custom 2)	ล็อกปุ่ม 2 และ 3 (Custom 1 / Custom 2)
+Locks the menu buttons on the monitor	ล็อกปุ่มเมนูบนจอภาพ
+Low Blue Light	Low Blue Light
+Magenta	ม่วงแดง
+Magenta (M)	ม่วงแดง (M)
+Magnifier	แว่นขยาย
+Main menu	เมนูหลัก
+Medium	ปานกลาง
+Mode	โหมด
+Mode settings	การตั้งค่าโหมด
+Monitor	จอภาพ
+Monitor picture	ภาพของจอภาพ
+Mute	ปิดเสียง
+Name	ชื่อ
+Name, input, delete	ชื่อ อินพุต การลบ
+New scene	ฉากใหม่
+Night Vision	Night Vision
+No change	ไม่เปลี่ยน
+No saved scenes	ไม่มีฉากที่บันทึกไว้
+Not available while Adaptive-Sync is on	ใช้ไม่ได้ขณะที่ Adaptive-Sync เปิดอยู่
+OSD lock	ล็อก OSD
+OSD menu	เมนู OSD
+Off	ปิด
+On KDE Plasma (Wayland) it also turns HDR on and off in the system. With firmware 2025-09-20, while HDR is on in both the monitor and the system, these are locked: picture mode, brightness, contrast, DCR, Low Blue Light, Color Enhance, CR Enhance, Shadow Balance, Night Vision, DyDs, turning local dimming off, RGB range and the magnifier	บน KDE Plasma (Wayland) จะเปิดและปิด HDR ในระบบด้วย เมื่อใช้เฟิร์มแวร์ 2025-09-20 ขณะที่ HDR เปิดทั้งบนจอภาพและในระบบ รายการต่อไปนี้จะถูกล็อก: โหมดภาพ ความสว่าง คอนทราสต์ DCR, Low Blue Light, Color Enhance, CR Enhance, Shadow Balance, Night Vision, DyDs การปิดการหรี่ไฟเฉพาะจุด ช่วง RGB และแว่นขยาย
+Only the monitor's power button turns it on again.	มีเพียงปุ่มเปิดปิดของจอภาพเท่านั้นที่เปิดจอภาพอีกครั้งได้
+Only with local dimming on	เฉพาะเมื่อเปิดการหรี่ไฟเฉพาะจุด
+Options	ตัวเลือก
+Overlays	เลเยอร์ซ้อน
+Overview	ภาพรวม
+PIP (picture in picture)	PIP (ภาพซ้อนภาพ)
+PIP mode only	เฉพาะโหมด PIP
+Performance	ประสิทธิภาพ
+Picture in picture	ภาพซ้อนภาพ
+Picture mode	โหมดภาพ
+Polish	โปแลนด์
+Portuguese	โปรตุเกส
+Portuguese (Brazil)	โปรตุเกส (บราซิล)
+Position	ตำแหน่ง
+Position and transparency	ตำแหน่งและความโปร่งใส
+Power	พลังงาน
+Power LED	LED แสดงสถานะเปิดเครื่อง
+Power saving	ประหยัดพลังงาน
+Preferences	การตั้งค่า
+Purple	ม่วง
+Quit	ออก
+RGB	RGB
+RGB range (Output Range)	ช่วง RGB (Output Range)
+Read the monitor info and settings again	อ่านข้อมูลและการตั้งค่าของจอภาพอีกครั้ง
+Reading the picture profile...	กำลังอ่านโปรไฟล์ภาพ...
+Rear	ด้านหลัง
+Red	แดง
+Red (R)	แดง (R)
+Refresh rate	อัตรารีเฟรช
+Report a bug	รายงานข้อบกพร่อง
+Reset	รีเซ็ต
+Reset PIP settings	รีเซ็ตการตั้งค่า PIP
+Reset brightness and contrast	รีเซ็ตความสว่างและคอนทราสต์
+Reset brightness and contrast?	รีเซ็ตความสว่างและคอนทราสต์หรือไม่
+Reset colors	รีเซ็ตสี
+Reset colors?	รีเซ็ตสีหรือไม่
+Resolution	ความละเอียด
+Restore	กู้คืน
+Restore factory settings	คืนค่าจากโรงงาน
+Restore factory settings?	คืนค่าจากโรงงานหรือไม่
+Russian	รัสเซีย
+Saturation	ความอิ่มตัว
+Save	บันทึก
+Save the current settings as a scene…	บันทึกการตั้งค่าปัจจุบันเป็นฉาก…
+Save the monitor's current settings in this scene	บันทึกการตั้งค่าปัจจุบันของจอภาพลงในฉากนี้
+Saved scenes	ฉากที่บันทึกไว้
+Scaling	การปรับขนาด
+Scene	ฉาก
+Scenes	ฉาก
+Screen size (DualMode)	ขนาดหน้าจอ (DualMode)
+Searching for monitor...	กำลังค้นหาจอภาพ...
+Searching for monitors...	กำลังค้นหาจอภาพ...
+Secondary source	แหล่งรอง
+Shadow Balance	Shadow Balance
+Shape	รูปร่าง
+Sharpness	ความคมชัด
+Shortcut button lock	การล็อกปุ่มลัด
+Show	แสดง
+Show the log file	แสดงไฟล์บันทึก
+Signal	สัญญาณ
+Size	ขนาด
+Sliders	แถบเลื่อน
+Small	เล็ก
+Soft	นุ่มนวล
+Sound while PIP/PBP is on; only connected inputs are available	เสียงเมื่อเปิด PIP/PBP ใช้ได้เฉพาะอินพุตที่เชื่อมต่อ
+Spanish	สเปน
+Star – color only · Colorful Pearls – no settings	Star – สีเท่านั้น · Colorful Pearls – ไม่มีการตั้งค่า
+Start minimized	เริ่มแบบย่อหน้าต่าง
+Start with the system	เริ่มพร้อมระบบ
+Startup	เริ่มต้น
+Stopwatch	นาฬิกาจับเวลา
+Strength	ความแรง
+Super Res	Super Res
+Swap pictures	สลับภาพ
+Switch the input at the end	สลับอินพุตเป็นขั้นสุดท้าย
+System	ระบบ
+Thai	ไทย
+The colors return to their factory values (color temperature: Warm).	สีจะกลับเป็นค่าจากโรงงาน (อุณหภูมิสี: Warm)
+The monitor does not answer (is it showing another input?). Switch it to this computer and the app connects by itself	จอภาพไม่ตอบสนอง (กำลังแสดงอินพุตอื่นอยู่หรือไม่?) สลับจอภาพมาที่คอมพิวเตอร์เครื่องนี้ แล้วแอปจะเชื่อมต่อเอง
+The monitor does not report the package, choose it yourself. With the 2025-09-20 package DyDs works together with Adaptive-Sync	จอภาพไม่รายงานแพ็กเกจ โปรดเลือกเอง เมื่อใช้แพ็กเกจ 2025-09-20 DyDs ทำงานร่วมกับ Adaptive-Sync ได้
+The monitor's USB ports charge while it sleeps	พอร์ต USB ของจอภาพชาร์จขณะที่จอภาพอยู่ในโหมดสลีป
+Theme	ธีม
+Theme colors	สีของธีม
+Time (min)	เวลา (นาที)
+Toggles	สวิตช์
+Top left	บนซ้าย
+Top right	บนขวา
+Transparency	ความโปร่งใส
+Tray	ถาดระบบ
+Tray icon	ไอคอนถาดระบบ
+Turkish	ตุรกี
+Turn off	ปิด
+Turn the monitor off	ปิดจอภาพ
+Turn the monitor off?	ปิดจอภาพหรือไม่
+USB hub	ฮับ USB
+USB power in sleep	ไฟ USB ขณะสลีป
+Ukrainian	ยูเครน
+Usage time	เวลาที่ใช้งาน
+Vertical position	ตำแหน่งแนวตั้ง
+Vietnamese	เวียดนาม
+Volume	ระดับเสียง
+Waiting for the monitor...	กำลังรอจอภาพ...
+Website	เว็บไซต์
+Which upstream port serves the monitor's USB ports	พอร์ตอัปสตรีมใดให้บริการพอร์ต USB ของจอภาพ
+While Color Enhance is on it sets the saturation itself: the sliders show the values for its level and are locked	ขณะที่ Color Enhance เปิดอยู่ จะตั้งค่าความอิ่มตัวเอง: แถบเลื่อนแสดงค่าของระดับนั้นและถูกล็อก
+White	ขาว
+Wide screen	จอกว้าง
+With PIP/PBP on, the monitor disables DCR, HDR, Adaptive-Sync, DyDs, gaming overlays and more	เมื่อเปิด PIP/PBP จอภาพจะปิด DCR, HDR, Adaptive-Sync, DyDs, เลเยอร์ซ้อนสำหรับเกม และอื่น ๆ
+Yellow	เหลือง
+Yellow (Y)	เหลือง (Y)
+Zoom	ซูม
+settings	รายการตั้งค่า
+Auto	อัตโนมัติ
+Low	ต่ำ
+High	สูง
+Normal	ปกติ
+Warm	อุ่น
+Natural	ธรรมชาติ
+Cold	เย็น
+Standard	มาตรฐาน
+Light sensor	เซนเซอร์แสง
+Switch of the light sensor (code DA through 99, as in the manufacturer's tool). Not tried on a real monitor: the P275MV PLUS does not support it	สวิตช์เซนเซอร์แสง (รหัส DA ผ่าน 99 เหมือนในเครื่องมือของผู้ผลิต) ยังไม่ได้ทดลองกับจอภาพจริง: P275MV PLUS ไม่รองรับ
+Linked displays	จอที่เชื่อมโยง
+The brightness slider also controls the selected displays	แถบเลื่อนความสว่างควบคุมจอที่เลือกด้วย
+Built-in display	จอในตัว
+Automatic brightness	ความสว่างอัตโนมัติ
+From the laptop's light sensor	ตามเซนเซอร์แสงของแล็ปท็อป
+The brightness of the monitor and of the linked displays follows the light in the room. A change made with the slider lasts until the light changes again	ความสว่างของจอภาพและจอที่เชื่อมโยงจะปรับตามแสงในห้อง การปรับด้วยแถบเลื่อนจะคงอยู่จนกว่าแสงจะเปลี่ยนอีกครั้ง

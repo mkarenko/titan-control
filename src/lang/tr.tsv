@@ -1,0 +1,251 @@
+# Türkçe: translations of the English texts (machine-translated, corrections welcome). Format: English<TAB>translation
+6-axis color	6 eksenli renk
+A set of monitor settings under one name, e.g. work, gaming, movie. Apply a scene here or from the tray menu; it can also switch the input (last: switching back from another input is only possible with the monitor's buttons)	Tek bir ad altında bir dizi monitör ayarı, örn. iş, oyun, film. Bir sahne burada veya tepsi menüsünden uygulanır; girişi de değiştirebilir (en sonda: başka bir girişten geri dönmek yalnızca monitörün düğmeleriyle mümkündür)
+About	Hakkında
+Active mode	Etkin mod
+Adaptive-Sync	Adaptive-Sync
+All monitor settings return to their factory values.	Tüm monitör ayarları fabrika değerlerine döner.
+App language	Uygulama dili
+Appearance	Görünüm
+Apply automatically at (HH:MM, empty = manual only)	Şu saatte otomatik uygula (SS:DD, boş = yalnızca elle)
+Apply the scene	Sahneyi uygula
+Arabic	Arapça
+Aspect ratio	En boy oranı
+Audio	Ses
+Audio source	Ses kaynağı
+Backlight	Arka aydınlatma
+Basic	Temel
+Blue	Mavi
+Blue (B)	Mavi (B)
+Bottom left	Sol alt
+Bottom right	Sağ alt
+Break reminder	Mola hatırlatıcısı
+Brightness	Parlaklık
+Brightness and contrast return to their factory values (90 / 50).	Parlaklık ve kontrast fabrika değerlerine döner (90 / 50).
+CR Enhance	CR Enhance
+Cancel	İptal
+Center	Orta
+Chinese (simplified)	Çince (Basitleştirilmiş)
+Chinese (traditional)	Çince (Geleneksel)
+Color	Renk
+Color Enhance	Color Enhance
+Color temperature	Renk sıcaklığı
+Colorful (Breathe and Plain Water only)	Çok renkli (yalnızca Breathe ve Plain Water)
+Colorful Water effect only	Yalnızca Colorful Water efektinde
+Connecting to the monitor…	Monitöre bağlanılıyor…
+Contrast	Kontrast
+Crosshair	Nişangâh
+Custom	Özel
+Cyan	Camgöbeği
+Cyan (C)	Camgöbeği (C)
+DCR	DCR
+Dark	Koyu
+Default	Varsayılan
+Delete	Sil
+Detecting monitors...	Monitörler algılanıyor...
+Display mode	Ekran modu
+Display time (s)	Gösterim süresi (sn)
+Dutch	Felemenkçe
+DyDs	DyDs
+Dynamic OD	Dynamic OD
+Dynamic contrast	Dinamik kontrast
+Edit the scene	Sahneyi düzenle
+Editable only for User 1–3	Yalnızca Kullanıcı 1–3 için düzenlenebilir
+Effect	Efekt
+Effects	Efektler
+English	İngilizce
+Every action asks for confirmation	Her eylem onay ister
+Eyeshield Reminder. Over DDC it can only be turned on (every 30 min) or off; set another interval in the OSD	Eyeshield hatırlatıcısı. DDC üzerinden yalnızca açılabilir (30 dakikada bir) veya kapatılabilir; başka bir aralık OSD'de ayarlanır
+FPS/Hz counter	FPS/Hz sayacı
+Favorites key	Favoriler tuşu
+Finnish	Fince
+French	Fransızca
+Front	Ön
+Front / rear colors	Ön / arka renkler
+Full	Tam
+Game time	Oyun süresi
+Gamma	Gamma
+General	Genel
+German	Almanca
+Greek	Yunanca
+Green	Yeşil
+Green (G)	Yeşil (G)
+HDR	HDR
+Halo Control	Halo Control
+Hawkeye Vision	Hawkeye Vision
+Hide	Gizle
+Highest	En yüksek
+Hold the key to show stars next to settings and add them to the tray menu (up to 5)	Ayarların yanında yıldızları göstermek ve bunları tepsi menüsüne eklemek için tuşa basılı tutun (en fazla 5)
+Horizontal position	Yatay konum
+How the monitor scales the input signal. 21:9 needs a wide screen mode (e.g. 3K Wide), which the monitor does not accept over DDC	Monitörün giriş sinyalini nasıl ölçeklediği. 21:9 geniş bir ekran modu gerektirir (örn. 3K Wide); monitör bunu DDC üzerinden kabul etmez
+Hue	Ton
+Information	Bilgi
+Input source	Giriş kaynağı
+Inputs and audio	Girişler ve ses
+Installed firmware package	Yüklü bellenim paketi
+Italian	İtalyanca
+Japanese	Japonca
+Korean	Korece
+LED backlight	LED arka aydınlatma
+LED brightness	LED parlaklığı
+LED lighting	LED aydınlatma
+Language	Dil
+Large	Büyük
+Level	Seviye
+Light	Açık
+Lighting	Aydınlatma
+Limited	Sınırlı
+Loading cached settings...	Kayıtlı ayarlar yükleniyor...
+Local dimming	Yerel karartma
+Locks buttons 2 and 3 (Custom 1 / Custom 2)	2 ve 3 numaralı düğmeleri kilitler (Custom 1 / Custom 2)
+Locks the menu buttons on the monitor	Monitördeki menü düğmelerini kilitler
+Low Blue Light	Low Blue Light
+Magenta	Eflatun
+Magenta (M)	Eflatun (M)
+Magnifier	Büyüteç
+Main menu	Ana menü
+Medium	Orta
+Mode	Mod
+Mode settings	Mod ayarları
+Monitor	Monitör
+Monitor picture	Monitör görüntüsü
+Mute	Sessiz
+Name	Ad
+Name, input, delete	Ad, giriş, silme
+New scene	Yeni sahne
+Night Vision	Night Vision
+No change	Değişiklik yok
+No saved scenes	Kayıtlı sahne yok
+Not available while Adaptive-Sync is on	Adaptive-Sync açıkken kullanılamaz
+OSD lock	OSD kilidi
+OSD menu	OSD menüsü
+Off	Kapalı
+On KDE Plasma (Wayland) it also turns HDR on and off in the system. With firmware 2025-09-20, while HDR is on in both the monitor and the system, these are locked: picture mode, brightness, contrast, DCR, Low Blue Light, Color Enhance, CR Enhance, Shadow Balance, Night Vision, DyDs, turning local dimming off, RGB range and the magnifier	KDE Plasma'da (Wayland) sistemdeki HDR'yi de açıp kapatır. 2025-09-20 bellenimiyle, HDR hem monitörde hem sistemde açıkken şunlar kilitlenir: görüntü modu, parlaklık, kontrast, DCR, Low Blue Light, Color Enhance, CR Enhance, Shadow Balance, Night Vision, DyDs, yerel karartmanın kapatılması, RGB aralığı ve büyüteç
+Only the monitor's power button turns it on again.	Monitörü yeniden yalnızca güç düğmesi açar.
+Only with local dimming on	Yalnızca yerel karartma açıkken
+Options	Seçenekler
+Overlays	Katmanlar
+Overview	Genel bakış
+PIP (picture in picture)	PIP (resim içinde resim)
+PIP mode only	Yalnızca PIP modunda
+Performance	Performans
+Picture in picture	Resim içinde resim
+Picture mode	Görüntü modu
+Polish	Lehçe
+Portuguese	Portekizce
+Portuguese (Brazil)	Portekizce (Brezilya)
+Position	Konum
+Position and transparency	Konum ve saydamlık
+Power	Güç
+Power LED	Güç LED'i
+Power saving	Güç tasarrufu
+Preferences	Tercihler
+Purple	Mor
+Quit	Çık
+RGB	RGB
+RGB range (Output Range)	RGB aralığı (Output Range)
+Read the monitor info and settings again	Monitör bilgilerini ve ayarlarını yeniden oku
+Reading the picture profile...	Görüntü profili okunuyor...
+Rear	Arka
+Red	Kırmızı
+Red (R)	Kırmızı (R)
+Refresh rate	Yenileme hızı
+Report a bug	Hata bildir
+Reset	Sıfırla
+Reset PIP settings	PIP ayarlarını sıfırla
+Reset brightness and contrast	Parlaklığı ve kontrastı sıfırla
+Reset brightness and contrast?	Parlaklık ve kontrast sıfırlansın mı?
+Reset colors	Renkleri sıfırla
+Reset colors?	Renkler sıfırlansın mı?
+Resolution	Çözünürlük
+Restore	Geri yükleme
+Restore factory settings	Fabrika ayarlarına dön
+Restore factory settings?	Fabrika ayarlarına dönülsün mü?
+Russian	Rusça
+Saturation	Doygunluk
+Save	Kaydet
+Save the current settings as a scene…	Geçerli ayarları sahne olarak kaydet…
+Save the monitor's current settings in this scene	Monitörün geçerli ayarlarını bu sahneye kaydet
+Saved scenes	Kayıtlı sahneler
+Scaling	Ölçekleme
+Scene	Sahne
+Scenes	Sahneler
+Screen size (DualMode)	Ekran boyutu (DualMode)
+Searching for monitor...	Monitör aranıyor...
+Searching for monitors...	Monitörler aranıyor...
+Secondary source	İkinci kaynak
+Shadow Balance	Shadow Balance
+Shape	Şekil
+Sharpness	Keskinlik
+Shortcut button lock	Kısayol düğmesi kilidi
+Show	Göster
+Show the log file	Günlük dosyasını göster
+Signal	Sinyal
+Size	Boyut
+Sliders	Kaydırıcılar
+Small	Küçük
+Soft	Yumuşak
+Sound while PIP/PBP is on; only connected inputs are available	PIP/PBP açıkken ses; yalnızca bağlı girişler kullanılabilir
+Spanish	İspanyolca
+Star – color only · Colorful Pearls – no settings	Star – yalnızca renk · Colorful Pearls – ayar yok
+Start minimized	Simge durumunda başlat
+Start with the system	Sistemle birlikte başlat
+Startup	Başlangıç
+Stopwatch	Kronometre
+Strength	Şiddet
+Super Res	Super Res
+Swap pictures	Görüntüleri değiştir
+Switch the input at the end	Sonda girişi değiştir
+System	Sistem
+Thai	Tayca
+The colors return to their factory values (color temperature: Warm).	Renkler fabrika değerlerine döner (renk sıcaklığı: Warm).
+The monitor does not answer (is it showing another input?). Switch it to this computer and the app connects by itself	Monitör yanıt vermiyor (başka bir girişi mi gösteriyor?). Onu bu bilgisayara geçirin, uygulama kendiliğinden bağlanır
+The monitor does not report the package, choose it yourself. With the 2025-09-20 package DyDs works together with Adaptive-Sync	Monitör paketi bildirmiyor, kendiniz seçin. 2025-09-20 paketiyle DyDs, Adaptive-Sync ile birlikte çalışır
+The monitor's USB ports charge while it sleeps	Monitörün USB bağlantı noktaları uyku modundayken şarj eder
+Theme	Tema
+Theme colors	Tema renkleri
+Time (min)	Süre (dk)
+Toggles	Anahtarlar
+Top left	Sol üst
+Top right	Sağ üst
+Transparency	Saydamlık
+Tray	Tepsi
+Tray icon	Tepsi simgesi
+Turkish	Türkçe
+Turn off	Kapat
+Turn the monitor off	Monitörü kapat
+Turn the monitor off?	Monitör kapatılsın mı?
+USB hub	USB hub
+USB power in sleep	Uyku modunda USB gücü
+Ukrainian	Ukraynaca
+Usage time	Kullanım süresi
+Vertical position	Dikey konum
+Vietnamese	Vietnamca
+Volume	Ses düzeyi
+Waiting for the monitor...	Monitör bekleniyor...
+Website	Web sitesi
+Which upstream port serves the monitor's USB ports	Monitörün USB bağlantı noktalarına hangi yukarı akış bağlantı noktası hizmet eder
+While Color Enhance is on it sets the saturation itself: the sliders show the values for its level and are locked	Color Enhance açıkken doygunluğu kendisi ayarlar: kaydırıcılar onun seviyesinin değerlerini gösterir ve kilitlidir
+White	Beyaz
+Wide screen	Geniş ekran
+With PIP/PBP on, the monitor disables DCR, HDR, Adaptive-Sync, DyDs, gaming overlays and more	PIP/PBP açıkken monitör DCR, HDR, Adaptive-Sync, DyDs, oyun katmanları ve daha fazlasını devre dışı bırakır
+Yellow	Sarı
+Yellow (Y)	Sarı (Y)
+Zoom	Yakınlaştırma
+settings	ayar
+Auto	Otomatik
+Low	Düşük
+High	Yüksek
+Normal	Normal
+Warm	Sıcak
+Natural	Doğal
+Cold	Soğuk
+Standard	Standart
+Light sensor	Işık sensörü
+Switch of the light sensor (code DA through 99, as in the manufacturer's tool). Not tried on a real monitor: the P275MV PLUS does not support it	Işık sensörü anahtarı (kod DA, 99 üzerinden, üreticinin aracındaki gibi). Gerçek bir monitörde denenmedi: P275MV PLUS bunu desteklemiyor
+Linked displays	Bağlı ekranlar
+The brightness slider also controls the selected displays	Parlaklık çubuğu seçilen ekranları da denetler
+Built-in display	Dahili ekran
+Automatic brightness	Otomatik parlaklık
+From the laptop's light sensor	Dizüstü bilgisayarın ışık sensörüne göre
+The brightness of the monitor and of the linked displays follows the light in the room. A change made with the slider lasts until the light changes again	Monitörün ve bağlı ekranların parlaklığı odadaki ışığı izler. Çubukla yapılan değişiklik, ışık tekrar değişene kadar geçerlidir

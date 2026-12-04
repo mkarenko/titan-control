@@ -1,0 +1,251 @@
+# Italiano: translations of the English texts (machine-translated, corrections welcome). Format: English<TAB>translation
+6-axis color	Colore a 6 assi
+A set of monitor settings under one name, e.g. work, gaming, movie. Apply a scene here or from the tray menu; it can also switch the input (last: switching back from another input is only possible with the monitor's buttons)	Un insieme di impostazioni del monitor con un nome, ad es. lavoro, giochi, film. Una scena si applica qui o dal menu della barra di sistema; può anche cambiare ingresso (alla fine: tornare da un altro ingresso è possibile solo con i pulsanti del monitor)
+About	Informazioni
+Active mode	Modalità attiva
+Adaptive-Sync	Adaptive-Sync
+All monitor settings return to their factory values.	Tutte le impostazioni del monitor tornano ai valori di fabbrica.
+App language	Lingua dell'app
+Appearance	Aspetto
+Apply automatically at (HH:MM, empty = manual only)	Applica automaticamente alle (HH:MM, vuoto = solo manuale)
+Apply the scene	Applica la scena
+Arabic	Arabo
+Aspect ratio	Rapporto d'aspetto
+Audio	Audio
+Audio source	Sorgente audio
+Backlight	Retroilluminazione
+Basic	Base
+Blue	Blu
+Blue (B)	Blu (B)
+Bottom left	In basso a sinistra
+Bottom right	In basso a destra
+Break reminder	Promemoria pausa
+Brightness	Luminosità
+Brightness and contrast return to their factory values (90 / 50).	Luminosità e contrasto tornano ai valori di fabbrica (90 / 50).
+CR Enhance	CR Enhance
+Cancel	Annulla
+Center	Centro
+Chinese (simplified)	Cinese (semplificato)
+Chinese (traditional)	Cinese (tradizionale)
+Color	Colore
+Color Enhance	Color Enhance
+Color temperature	Temperatura colore
+Colorful (Breathe and Plain Water only)	Multicolore (solo Breathe e Plain Water)
+Colorful Water effect only	Solo per l'effetto Colorful Water
+Connecting to the monitor…	Connessione al monitor…
+Contrast	Contrasto
+Crosshair	Mirino
+Custom	Personalizzato
+Cyan	Ciano
+Cyan (C)	Ciano (C)
+DCR	DCR
+Dark	Scuro
+Default	Predefinito
+Delete	Elimina
+Detecting monitors...	Rilevamento dei monitor...
+Display mode	Modalità schermo
+Display time (s)	Durata di visualizzazione (s)
+Dutch	Olandese
+DyDs	DyDs
+Dynamic OD	Dynamic OD
+Dynamic contrast	Contrasto dinamico
+Edit the scene	Modifica la scena
+Editable only for User 1–3	Modificabile solo per Utente 1–3
+Effect	Effetto
+Effects	Effetti
+English	Inglese
+Every action asks for confirmation	Ogni azione richiede una conferma
+Eyeshield Reminder. Over DDC it can only be turned on (every 30 min) or off; set another interval in the OSD	Promemoria Eyeshield. Via DDC si può solo attivare (ogni 30 min) o disattivare; un altro intervallo si imposta nell'OSD
+FPS/Hz counter	Contatore FPS/Hz
+Favorites key	Tasto dei preferiti
+Finnish	Finlandese
+French	Francese
+Front	Davanti
+Front / rear colors	Colori davanti / dietro
+Full	Completo
+Game time	Tempo di gioco
+Gamma	Gamma
+General	Generale
+German	Tedesco
+Greek	Greco
+Green	Verde
+Green (G)	Verde (G)
+HDR	HDR
+Halo Control	Halo Control
+Hawkeye Vision	Hawkeye Vision
+Hide	Nascondi
+Highest	Massima
+Hold the key to show stars next to settings and add them to the tray menu (up to 5)	Tieni premuto il tasto per mostrare le stelle accanto alle impostazioni e aggiungerle al menu della barra di sistema (fino a 5)
+Horizontal position	Posizione orizzontale
+How the monitor scales the input signal. 21:9 needs a wide screen mode (e.g. 3K Wide), which the monitor does not accept over DDC	Come il monitor scala il segnale in ingresso. Il 21:9 richiede una modalità schermo larga (ad es. 3K Wide), che il monitor non accetta via DDC
+Hue	Tonalità
+Information	Informazioni
+Input source	Sorgente di ingresso
+Inputs and audio	Ingressi e audio
+Installed firmware package	Pacchetto firmware installato
+Italian	Italiano
+Japanese	Giapponese
+Korean	Coreano
+LED backlight	Retroilluminazione LED
+LED brightness	Luminosità del LED
+LED lighting	Illuminazione LED
+Language	Lingua
+Large	Grande
+Level	Livello
+Light	Chiaro
+Lighting	Illuminazione
+Limited	Limitato
+Loading cached settings...	Caricamento delle impostazioni salvate...
+Local dimming	Attenuazione locale
+Locks buttons 2 and 3 (Custom 1 / Custom 2)	Blocca i pulsanti 2 e 3 (Custom 1 / Custom 2)
+Locks the menu buttons on the monitor	Blocca i pulsanti del menu sul monitor
+Low Blue Light	Low Blue Light
+Magenta	Magenta
+Magenta (M)	Magenta (M)
+Magnifier	Lente d'ingrandimento
+Main menu	Menu principale
+Medium	Medio
+Mode	Modalità
+Mode settings	Impostazioni della modalità
+Monitor	Monitor
+Monitor picture	Immagine del monitor
+Mute	Muto
+Name	Nome
+Name, input, delete	Nome, ingresso, elimina
+New scene	Nuova scena
+Night Vision	Night Vision
+No change	Nessuna modifica
+No saved scenes	Nessuna scena salvata
+Not available while Adaptive-Sync is on	Non disponibile finché Adaptive-Sync è attivo
+OSD lock	Blocco OSD
+OSD menu	Menu OSD
+Off	Spento
+On KDE Plasma (Wayland) it also turns HDR on and off in the system. With firmware 2025-09-20, while HDR is on in both the monitor and the system, these are locked: picture mode, brightness, contrast, DCR, Low Blue Light, Color Enhance, CR Enhance, Shadow Balance, Night Vision, DyDs, turning local dimming off, RGB range and the magnifier	Su KDE Plasma (Wayland) attiva e disattiva anche l'HDR nel sistema. Con il firmware 2025-09-20, finché l'HDR è attivo sia nel monitor sia nel sistema, sono bloccati: modalità immagine, luminosità, contrasto, DCR, Low Blue Light, Color Enhance, CR Enhance, Shadow Balance, Night Vision, DyDs, lo spegnimento dell'attenuazione locale, l'intervallo RGB e la lente d'ingrandimento
+Only the monitor's power button turns it on again.	Solo il pulsante di accensione del monitor lo riaccende.
+Only with local dimming on	Solo con l'attenuazione locale attiva
+Options	Opzioni
+Overlays	Sovrapposizioni
+Overview	Panoramica
+PIP (picture in picture)	PIP (immagine nell'immagine)
+PIP mode only	Solo in modalità PIP
+Performance	Prestazioni
+Picture in picture	Immagine nell'immagine
+Picture mode	Modalità immagine
+Polish	Polacco
+Portuguese	Portoghese
+Portuguese (Brazil)	Portoghese (Brasile)
+Position	Posizione
+Position and transparency	Posizione e trasparenza
+Power	Alimentazione
+Power LED	LED di alimentazione
+Power saving	Risparmio energetico
+Preferences	Preferenze
+Purple	Viola
+Quit	Esci
+RGB	RGB
+RGB range (Output Range)	Intervallo RGB (Output Range)
+Read the monitor info and settings again	Rileggi le informazioni e le impostazioni del monitor
+Reading the picture profile...	Lettura del profilo immagine...
+Rear	Dietro
+Red	Rosso
+Red (R)	Rosso (R)
+Refresh rate	Frequenza di aggiornamento
+Report a bug	Segnala un bug
+Reset	Reimposta
+Reset PIP settings	Reimposta le impostazioni PIP
+Reset brightness and contrast	Reimposta luminosità e contrasto
+Reset brightness and contrast?	Reimpostare luminosità e contrasto?
+Reset colors	Reimposta i colori
+Reset colors?	Reimpostare i colori?
+Resolution	Risoluzione
+Restore	Ripristino
+Restore factory settings	Ripristina le impostazioni di fabbrica
+Restore factory settings?	Ripristinare le impostazioni di fabbrica?
+Russian	Russo
+Saturation	Saturazione
+Save	Salva
+Save the current settings as a scene…	Salva le impostazioni attuali come scena…
+Save the monitor's current settings in this scene	Salva in questa scena le impostazioni attuali del monitor
+Saved scenes	Scene salvate
+Scaling	Scalatura
+Scene	Scena
+Scenes	Scene
+Screen size (DualMode)	Dimensione dello schermo (DualMode)
+Searching for monitor...	Ricerca del monitor...
+Searching for monitors...	Ricerca dei monitor...
+Secondary source	Sorgente secondaria
+Shadow Balance	Shadow Balance
+Shape	Forma
+Sharpness	Nitidezza
+Shortcut button lock	Blocco dei pulsanti di scelta rapida
+Show	Mostra
+Show the log file	Mostra il file di log
+Signal	Segnale
+Size	Dimensione
+Sliders	Cursori
+Small	Piccolo
+Soft	Morbido
+Sound while PIP/PBP is on; only connected inputs are available	Audio quando PIP/PBP è attivo; sono disponibili solo gli ingressi collegati
+Spanish	Spagnolo
+Star – color only · Colorful Pearls – no settings	Star – solo colore · Colorful Pearls – nessuna impostazione
+Start minimized	Avvia ridotto a icona
+Start with the system	Avvia con il sistema
+Startup	Avvio
+Stopwatch	Cronometro
+Strength	Intensità
+Super Res	Super Res
+Swap pictures	Scambia le immagini
+Switch the input at the end	Cambia l'ingresso alla fine
+System	Sistema
+Thai	Tailandese
+The colors return to their factory values (color temperature: Warm).	I colori tornano ai valori di fabbrica (temperatura colore: Warm).
+The monitor does not answer (is it showing another input?). Switch it to this computer and the app connects by itself	Il monitor non risponde (mostra un altro ingresso?). Passalo a questo computer e l'app si collega da sola
+The monitor does not report the package, choose it yourself. With the 2025-09-20 package DyDs works together with Adaptive-Sync	Il monitor non comunica il pacchetto, sceglilo tu. Con il pacchetto 2025-09-20 DyDs funziona insieme ad Adaptive-Sync
+The monitor's USB ports charge while it sleeps	Le porte USB del monitor caricano anche durante la sospensione
+Theme	Tema
+Theme colors	Colori del tema
+Time (min)	Tempo (min)
+Toggles	Interruttori
+Top left	In alto a sinistra
+Top right	In alto a destra
+Transparency	Trasparenza
+Tray	Barra di sistema
+Tray icon	Icona nella barra di sistema
+Turkish	Turco
+Turn off	Spegni
+Turn the monitor off	Spegni il monitor
+Turn the monitor off?	Spegnere il monitor?
+USB hub	Hub USB
+USB power in sleep	Alimentazione USB in sospensione
+Ukrainian	Ucraino
+Usage time	Tempo di utilizzo
+Vertical position	Posizione verticale
+Vietnamese	Vietnamita
+Volume	Volume
+Waiting for the monitor...	In attesa del monitor...
+Website	Sito web
+Which upstream port serves the monitor's USB ports	Quale porta upstream serve le porte USB del monitor
+While Color Enhance is on it sets the saturation itself: the sliders show the values for its level and are locked	Finché Color Enhance è attivo, imposta lui stesso la saturazione: i cursori mostrano i valori del suo livello e sono bloccati
+White	Bianco
+Wide screen	Schermo panoramico
+With PIP/PBP on, the monitor disables DCR, HDR, Adaptive-Sync, DyDs, gaming overlays and more	Con PIP/PBP attivo, il monitor disattiva DCR, HDR, Adaptive-Sync, DyDs, le sovrapposizioni di gioco e altro
+Yellow	Giallo
+Yellow (Y)	Giallo (Y)
+Zoom	Zoom
+settings	impostazioni
+Auto	Auto
+Low	Basso
+High	Alto
+Normal	Normale
+Warm	Caldo
+Natural	Naturale
+Cold	Freddo
+Standard	Standard
+Light sensor	Sensore di luce
+Switch of the light sensor (code DA through 99, as in the manufacturer's tool). Not tried on a real monitor: the P275MV PLUS does not support it	Interruttore del sensore di luce (codice DA tramite 99, come nello strumento del produttore). Non provato su un monitor reale: il P275MV PLUS non lo supporta
+Linked displays	Schermi collegati
+The brightness slider also controls the selected displays	Il cursore della luminosità controlla anche gli schermi selezionati
+Built-in display	Schermo integrato
+Automatic brightness	Luminosità automatica
+From the laptop's light sensor	In base al sensore di luce del portatile
+The brightness of the monitor and of the linked displays follows the light in the room. A change made with the slider lasts until the light changes again	La luminosità del monitor e degli schermi collegati segue la luce della stanza. Una modifica con il cursore dura fino alla prossima variazione della luce

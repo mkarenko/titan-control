@@ -1,0 +1,251 @@
+# Nederlands: translations of the English texts (machine-translated, corrections welcome). Format: English<TAB>translation
+6-axis color	6-assige kleur
+A set of monitor settings under one name, e.g. work, gaming, movie. Apply a scene here or from the tray menu; it can also switch the input (last: switching back from another input is only possible with the monitor's buttons)	Een set monitorinstellingen onder één naam, bijv. werk, gamen, film. Een scène pas je hier toe of via het systeemvakmenu; ze kan ook de ingang omschakelen (als laatste: terugschakelen vanaf een andere ingang kan alleen met de knoppen van de monitor)
+About	Info
+Active mode	Actieve modus
+Adaptive-Sync	Adaptive-Sync
+All monitor settings return to their factory values.	Alle monitorinstellingen worden teruggezet naar de fabriekswaarden.
+App language	App-taal
+Appearance	Weergave
+Apply automatically at (HH:MM, empty = manual only)	Automatisch toepassen om (UU:MM, leeg = alleen handmatig)
+Apply the scene	De scène toepassen
+Arabic	Arabisch
+Aspect ratio	Beeldverhouding
+Audio	Audio
+Audio source	Audiobron
+Backlight	Achtergrondverlichting
+Basic	Basis
+Blue	Blauw
+Blue (B)	Blauw (B)
+Bottom left	Linksonder
+Bottom right	Rechtsonder
+Break reminder	Pauzeherinnering
+Brightness	Helderheid
+Brightness and contrast return to their factory values (90 / 50).	Helderheid en contrast worden teruggezet naar de fabriekswaarden (90 / 50).
+CR Enhance	CR Enhance
+Cancel	Annuleren
+Center	Midden
+Chinese (simplified)	Chinees (vereenvoudigd)
+Chinese (traditional)	Chinees (traditioneel)
+Color	Kleur
+Color Enhance	Color Enhance
+Color temperature	Kleurtemperatuur
+Colorful (Breathe and Plain Water only)	Veelkleurig (alleen Breathe en Plain Water)
+Colorful Water effect only	Alleen bij het effect Colorful Water
+Connecting to the monitor…	Verbinden met de monitor…
+Contrast	Contrast
+Crosshair	Dradenkruis
+Custom	Aangepast
+Cyan	Cyaan
+Cyan (C)	Cyaan (C)
+DCR	DCR
+Dark	Donker
+Default	Standaard
+Delete	Verwijderen
+Detecting monitors...	Monitoren detecteren...
+Display mode	Weergavemodus
+Display time (s)	Weergavetijd (s)
+Dutch	Nederlands
+DyDs	DyDs
+Dynamic OD	Dynamic OD
+Dynamic contrast	Dynamisch contrast
+Edit the scene	De scène bewerken
+Editable only for User 1–3	Alleen bewerkbaar voor Gebruiker 1–3
+Effect	Effect
+Effects	Effecten
+English	Engels
+Every action asks for confirmation	Elke actie vraagt om bevestiging
+Eyeshield Reminder. Over DDC it can only be turned on (every 30 min) or off; set another interval in the OSD	Eyeshield-herinnering. Via DDC kan ze alleen worden ingeschakeld (om de 30 min) of uitgeschakeld; een ander interval stel je in via de OSD
+FPS/Hz counter	FPS/Hz-teller
+Favorites key	Favorietentoets
+Finnish	Fins
+French	Frans
+Front	Voor
+Front / rear colors	Kleuren voor / achter
+Full	Volledig
+Game time	Speeltijd
+Gamma	Gamma
+General	Algemeen
+German	Duits
+Greek	Grieks
+Green	Groen
+Green (G)	Groen (G)
+HDR	HDR
+Halo Control	Halo Control
+Hawkeye Vision	Hawkeye Vision
+Hide	Verbergen
+Highest	Hoogst
+Hold the key to show stars next to settings and add them to the tray menu (up to 5)	Houd de toets ingedrukt om sterren naast instellingen te tonen en ze aan het systeemvakmenu toe te voegen (maximaal 5)
+Horizontal position	Horizontale positie
+How the monitor scales the input signal. 21:9 needs a wide screen mode (e.g. 3K Wide), which the monitor does not accept over DDC	Hoe de monitor het ingangssignaal schaalt. 21:9 vereist een brede schermmodus (bijv. 3K Wide), die de monitor niet via DDC accepteert
+Hue	Tint
+Information	Informatie
+Input source	Ingangsbron
+Inputs and audio	Ingangen en audio
+Installed firmware package	Geïnstalleerd firmwarepakket
+Italian	Italiaans
+Japanese	Japans
+Korean	Koreaans
+LED backlight	LED-achtergrondverlichting
+LED brightness	LED-helderheid
+LED lighting	LED-verlichting
+Language	Taal
+Large	Groot
+Level	Niveau
+Light	Licht
+Lighting	Verlichting
+Limited	Beperkt
+Loading cached settings...	Opgeslagen instellingen laden...
+Local dimming	Lokale dimming
+Locks buttons 2 and 3 (Custom 1 / Custom 2)	Vergrendelt de knoppen 2 en 3 (Custom 1 / Custom 2)
+Locks the menu buttons on the monitor	Vergrendelt de menuknoppen op de monitor
+Low Blue Light	Low Blue Light
+Magenta	Magenta
+Magenta (M)	Magenta (M)
+Magnifier	Vergrootglas
+Main menu	Hoofdmenu
+Medium	Gemiddeld
+Mode	Modus
+Mode settings	Modusinstellingen
+Monitor	Monitor
+Monitor picture	Monitorbeeld
+Mute	Dempen
+Name	Naam
+Name, input, delete	Naam, ingang, verwijderen
+New scene	Nieuwe scène
+Night Vision	Night Vision
+No change	Geen wijziging
+No saved scenes	Geen opgeslagen scènes
+Not available while Adaptive-Sync is on	Niet beschikbaar zolang Adaptive-Sync is ingeschakeld
+OSD lock	OSD-vergrendeling
+OSD menu	OSD-menu
+Off	Uit
+On KDE Plasma (Wayland) it also turns HDR on and off in the system. With firmware 2025-09-20, while HDR is on in both the monitor and the system, these are locked: picture mode, brightness, contrast, DCR, Low Blue Light, Color Enhance, CR Enhance, Shadow Balance, Night Vision, DyDs, turning local dimming off, RGB range and the magnifier	Onder KDE Plasma (Wayland) schakelt het ook HDR in het systeem in en uit. Met firmware 2025-09-20 zijn vergrendeld zolang HDR in de monitor en in het systeem aan staat: beeldmodus, helderheid, contrast, DCR, Low Blue Light, Color Enhance, CR Enhance, Shadow Balance, Night Vision, DyDs, het uitschakelen van lokale dimming, RGB-bereik en het vergrootglas
+Only the monitor's power button turns it on again.	Alleen de aan/uit-knop van de monitor zet hem weer aan.
+Only with local dimming on	Alleen met lokale dimming aan
+Options	Opties
+Overlays	Overlays
+Overview	Overzicht
+PIP (picture in picture)	PIP (beeld-in-beeld)
+PIP mode only	Alleen in PIP-modus
+Performance	Prestaties
+Picture in picture	Beeld-in-beeld
+Picture mode	Beeldmodus
+Polish	Pools
+Portuguese	Portugees
+Portuguese (Brazil)	Portugees (Brazilië)
+Position	Positie
+Position and transparency	Positie en transparantie
+Power	Voeding
+Power LED	Voedings-LED
+Power saving	Energiebesparing
+Preferences	Voorkeuren
+Purple	Paars
+Quit	Afsluiten
+RGB	RGB
+RGB range (Output Range)	RGB-bereik (Output Range)
+Read the monitor info and settings again	Monitorinformatie en instellingen opnieuw lezen
+Reading the picture profile...	Beeldprofiel lezen...
+Rear	Achter
+Red	Rood
+Red (R)	Rood (R)
+Refresh rate	Vernieuwingsfrequentie
+Report a bug	Een fout melden
+Reset	Herstellen
+Reset PIP settings	PIP-instellingen herstellen
+Reset brightness and contrast	Helderheid en contrast herstellen
+Reset brightness and contrast?	Helderheid en contrast herstellen?
+Reset colors	Kleuren herstellen
+Reset colors?	Kleuren herstellen?
+Resolution	Resolutie
+Restore	Herstel
+Restore factory settings	Fabrieksinstellingen herstellen
+Restore factory settings?	Fabrieksinstellingen herstellen?
+Russian	Russisch
+Saturation	Verzadiging
+Save	Opslaan
+Save the current settings as a scene…	Huidige instellingen als scène opslaan…
+Save the monitor's current settings in this scene	De huidige instellingen van de monitor in deze scène opslaan
+Saved scenes	Opgeslagen scènes
+Scaling	Schaling
+Scene	Scène
+Scenes	Scènes
+Screen size (DualMode)	Schermgrootte (DualMode)
+Searching for monitor...	Monitor zoeken...
+Searching for monitors...	Monitoren zoeken...
+Secondary source	Tweede bron
+Shadow Balance	Shadow Balance
+Shape	Vorm
+Sharpness	Scherpte
+Shortcut button lock	Vergrendeling van de sneltoetsen
+Show	Tonen
+Show the log file	Logbestand tonen
+Signal	Signaal
+Size	Grootte
+Sliders	Schuifregelaars
+Small	Klein
+Soft	Zacht
+Sound while PIP/PBP is on; only connected inputs are available	Geluid als PIP/PBP aan staat; alleen aangesloten ingangen zijn beschikbaar
+Spanish	Spaans
+Star – color only · Colorful Pearls – no settings	Star – alleen kleur · Colorful Pearls – geen instellingen
+Start minimized	Geminimaliseerd starten
+Start with the system	Met het systeem starten
+Startup	Opstarten
+Stopwatch	Stopwatch
+Strength	Sterkte
+Super Res	Super Res
+Swap pictures	Beelden wisselen
+Switch the input at the end	Ingang aan het einde omschakelen
+System	Systeem
+Thai	Thais
+The colors return to their factory values (color temperature: Warm).	De kleuren worden teruggezet naar de fabriekswaarden (kleurtemperatuur: Warm).
+The monitor does not answer (is it showing another input?). Switch it to this computer and the app connects by itself	De monitor antwoordt niet (toont hij een andere ingang?). Schakel hem om naar deze computer en de app verbindt zichzelf
+The monitor does not report the package, choose it yourself. With the 2025-09-20 package DyDs works together with Adaptive-Sync	De monitor meldt het pakket niet, kies het zelf. Met het pakket 2025-09-20 werkt DyDs samen met Adaptive-Sync
+The monitor's USB ports charge while it sleeps	De USB-poorten van de monitor laden op terwijl hij slaapt
+Theme	Thema
+Theme colors	Themakleuren
+Time (min)	Tijd (min)
+Toggles	Schakelaars
+Top left	Linksboven
+Top right	Rechtsboven
+Transparency	Transparantie
+Tray	Systeemvak
+Tray icon	Systeemvakpictogram
+Turkish	Turks
+Turn off	Uitschakelen
+Turn the monitor off	De monitor uitschakelen
+Turn the monitor off?	De monitor uitschakelen?
+USB hub	USB-hub
+USB power in sleep	USB-voeding tijdens slaap
+Ukrainian	Oekraïens
+Usage time	Gebruikstijd
+Vertical position	Verticale positie
+Vietnamese	Vietnamees
+Volume	Volume
+Waiting for the monitor...	Wachten op de monitor...
+Website	Website
+Which upstream port serves the monitor's USB ports	Welke upstream-poort de USB-poorten van de monitor bedient
+While Color Enhance is on it sets the saturation itself: the sliders show the values for its level and are locked	Zolang Color Enhance aan staat, stelt het zelf de verzadiging in: de schuifregelaars tonen de waarden van zijn niveau en zijn vergrendeld
+White	Wit
+Wide screen	Breedbeeld
+With PIP/PBP on, the monitor disables DCR, HDR, Adaptive-Sync, DyDs, gaming overlays and more	Met PIP/PBP aan schakelt de monitor DCR, HDR, Adaptive-Sync, DyDs, gaming-overlays en meer uit
+Yellow	Geel
+Yellow (Y)	Geel (Y)
+Zoom	Zoom
+settings	instellingen
+Auto	Auto
+Low	Laag
+High	Hoog
+Normal	Normaal
+Warm	Warm
+Natural	Natuurlijk
+Cold	Koel
+Standard	Standaard
+Light sensor	Lichtsensor
+Switch of the light sensor (code DA through 99, as in the manufacturer's tool). Not tried on a real monitor: the P275MV PLUS does not support it	Schakelaar van de lichtsensor (code DA via 99, zoals in het programma van de fabrikant). Niet op een echte monitor geprobeerd: de P275MV PLUS ondersteunt hem niet
+Linked displays	Gekoppelde schermen
+The brightness slider also controls the selected displays	De helderheidsschuif bedient ook de geselecteerde schermen
+Built-in display	Ingebouwd scherm
+Automatic brightness	Automatische helderheid
+From the laptop's light sensor	Via de lichtsensor van de laptop
+The brightness of the monitor and of the linked displays follows the light in the room. A change made with the slider lasts until the light changes again	De helderheid van de monitor en van de gekoppelde schermen volgt het licht in de kamer. Een wijziging met de schuif blijft tot het licht opnieuw verandert

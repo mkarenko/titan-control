@@ -1,0 +1,251 @@
+# Русский: translations of the English texts (machine-translated, corrections welcome). Format: English<TAB>translation
+6-axis color	Цвет по 6 осям
+A set of monitor settings under one name, e.g. work, gaming, movie. Apply a scene here or from the tray menu; it can also switch the input (last: switching back from another input is only possible with the monitor's buttons)	Набор настроек монитора под одним именем, например работа, игры, кино. Сцену можно применить здесь или из меню в трее; она может также переключить вход (в самом конце: вернуться с другого входа можно только кнопками монитора)
+About	О программе
+Active mode	Активный режим
+Adaptive-Sync	Adaptive-Sync
+All monitor settings return to their factory values.	Все настройки монитора вернутся к заводским значениям.
+App language	Язык приложения
+Appearance	Оформление
+Apply automatically at (HH:MM, empty = manual only)	Применять автоматически в (ЧЧ:ММ, пусто = только вручную)
+Apply the scene	Применить сцену
+Arabic	Арабский
+Aspect ratio	Соотношение сторон
+Audio	Звук
+Audio source	Источник звука
+Backlight	Подсветка
+Basic	Основные
+Blue	Синий
+Blue (B)	Синий (B)
+Bottom left	Внизу слева
+Bottom right	Внизу справа
+Break reminder	Напоминание о перерыве
+Brightness	Яркость
+Brightness and contrast return to their factory values (90 / 50).	Яркость и контрастность вернутся к заводским значениям (90 / 50).
+CR Enhance	CR Enhance
+Cancel	Отмена
+Center	По центру
+Chinese (simplified)	Китайский (упрощённый)
+Chinese (traditional)	Китайский (традиционный)
+Color	Цвет
+Color Enhance	Color Enhance
+Color temperature	Цветовая температура
+Colorful (Breathe and Plain Water only)	Разноцветный (только Breathe и Plain Water)
+Colorful Water effect only	Только для эффекта Colorful Water
+Connecting to the monitor…	Подключение к монитору…
+Contrast	Контрастность
+Crosshair	Прицел
+Custom	Пользовательский
+Cyan	Голубой
+Cyan (C)	Голубой (C)
+DCR	DCR
+Dark	Тёмная
+Default	По умолчанию
+Delete	Удалить
+Detecting monitors...	Поиск мониторов...
+Display mode	Режим экрана
+Display time (s)	Время показа (с)
+Dutch	Нидерландский
+DyDs	DyDs
+Dynamic OD	Dynamic OD
+Dynamic contrast	Динамическая контрастность
+Edit the scene	Изменить сцену
+Editable only for User 1–3	Можно изменять только для Пользователя 1–3
+Effect	Эффект
+Effects	Эффекты
+English	Английский
+Every action asks for confirmation	Каждое действие требует подтверждения
+Eyeshield Reminder. Over DDC it can only be turned on (every 30 min) or off; set another interval in the OSD	Напоминание Eyeshield. Через DDC его можно только включить (каждые 30 мин) или выключить; другой интервал задаётся в OSD
+FPS/Hz counter	Счётчик FPS/Гц
+Favorites key	Клавиша избранного
+Finnish	Финский
+French	Французский
+Front	Спереди
+Front / rear colors	Цвета спереди / сзади
+Full	Полный
+Game time	Время игры
+Gamma	Гамма
+General	Общие
+German	Немецкий
+Greek	Греческий
+Green	Зелёный
+Green (G)	Зелёный (G)
+HDR	HDR
+Halo Control	Halo Control
+Hawkeye Vision	Hawkeye Vision
+Hide	Скрыть
+Highest	Максимальная
+Hold the key to show stars next to settings and add them to the tray menu (up to 5)	Удерживайте клавишу, чтобы показать звёзды рядом с настройками и добавить их в меню в трее (до 5)
+Horizontal position	Положение по горизонтали
+How the monitor scales the input signal. 21:9 needs a wide screen mode (e.g. 3K Wide), which the monitor does not accept over DDC	Как монитор масштабирует входной сигнал. Для 21:9 нужен широкий режим экрана (например, 3K Wide), который монитор не принимает по DDC
+Hue	Оттенок
+Information	Информация
+Input source	Источник входа
+Inputs and audio	Входы и звук
+Installed firmware package	Установленный пакет прошивки
+Italian	Итальянский
+Japanese	Японский
+Korean	Корейский
+LED backlight	Светодиодная подсветка
+LED brightness	Яркость светодиода
+LED lighting	Светодиодная подсветка
+Language	Язык
+Large	Большой
+Level	Уровень
+Light	Светлая
+Lighting	Подсветка
+Limited	Ограниченный
+Loading cached settings...	Загрузка сохранённых настроек...
+Local dimming	Локальное затемнение
+Locks buttons 2 and 3 (Custom 1 / Custom 2)	Блокирует кнопки 2 и 3 (Custom 1 / Custom 2)
+Locks the menu buttons on the monitor	Блокирует кнопки меню на мониторе
+Low Blue Light	Low Blue Light
+Magenta	Пурпурный
+Magenta (M)	Пурпурный (M)
+Magnifier	Лупа
+Main menu	Главное меню
+Medium	Средний
+Mode	Режим
+Mode settings	Настройки режима
+Monitor	Монитор
+Monitor picture	Изображение монитора
+Mute	Без звука
+Name	Название
+Name, input, delete	Название, вход, удаление
+New scene	Новая сцена
+Night Vision	Night Vision
+No change	Без изменений
+No saved scenes	Нет сохранённых сцен
+Not available while Adaptive-Sync is on	Недоступно, пока включён Adaptive-Sync
+OSD lock	Блокировка OSD
+OSD menu	Меню OSD
+Off	Выкл.
+On KDE Plasma (Wayland) it also turns HDR on and off in the system. With firmware 2025-09-20, while HDR is on in both the monitor and the system, these are locked: picture mode, brightness, contrast, DCR, Low Blue Light, Color Enhance, CR Enhance, Shadow Balance, Night Vision, DyDs, turning local dimming off, RGB range and the magnifier	В KDE Plasma (Wayland) также включает и выключает HDR в системе. С прошивкой 2025-09-20, пока HDR включён и в мониторе, и в системе, заблокированы: режим изображения, яркость, контрастность, DCR, Low Blue Light, Color Enhance, CR Enhance, Shadow Balance, Night Vision, DyDs, отключение локального затемнения, диапазон RGB и лупа
+Only the monitor's power button turns it on again.	Снова включить его можно только кнопкой питания монитора.
+Only with local dimming on	Только при включённом локальном затемнении
+Options	Параметры
+Overlays	Наложения
+Overview	Обзор
+PIP (picture in picture)	PIP (картинка в картинке)
+PIP mode only	Только в режиме PIP
+Performance	Производительность
+Picture in picture	Картинка в картинке
+Picture mode	Режим изображения
+Polish	Польский
+Portuguese	Португальский
+Portuguese (Brazil)	Португальский (Бразилия)
+Position	Положение
+Position and transparency	Положение и прозрачность
+Power	Питание
+Power LED	Светодиод питания
+Power saving	Энергосбережение
+Preferences	Настройки
+Purple	Фиолетовый
+Quit	Выход
+RGB	RGB
+RGB range (Output Range)	Диапазон RGB (Output Range)
+Read the monitor info and settings again	Заново прочитать информацию и настройки монитора
+Reading the picture profile...	Чтение профиля изображения...
+Rear	Сзади
+Red	Красный
+Red (R)	Красный (R)
+Refresh rate	Частота обновления
+Report a bug	Сообщить об ошибке
+Reset	Сбросить
+Reset PIP settings	Сбросить настройки PIP
+Reset brightness and contrast	Сбросить яркость и контрастность
+Reset brightness and contrast?	Сбросить яркость и контрастность?
+Reset colors	Сбросить цвета
+Reset colors?	Сбросить цвета?
+Resolution	Разрешение
+Restore	Восстановление
+Restore factory settings	Восстановить заводские настройки
+Restore factory settings?	Восстановить заводские настройки?
+Russian	Русский
+Saturation	Насыщенность
+Save	Сохранить
+Save the current settings as a scene…	Сохранить текущие настройки как сцену…
+Save the monitor's current settings in this scene	Сохранить в этой сцене текущие настройки монитора
+Saved scenes	Сохранённые сцены
+Scaling	Масштабирование
+Scene	Сцена
+Scenes	Сцены
+Screen size (DualMode)	Размер экрана (DualMode)
+Searching for monitor...	Поиск монитора...
+Searching for monitors...	Поиск мониторов...
+Secondary source	Дополнительный источник
+Shadow Balance	Shadow Balance
+Shape	Форма
+Sharpness	Резкость
+Shortcut button lock	Блокировка кнопок быстрого доступа
+Show	Показать
+Show the log file	Показать файл журнала
+Signal	Сигнал
+Size	Размер
+Sliders	Ползунки
+Small	Маленький
+Soft	Мягкая
+Sound while PIP/PBP is on; only connected inputs are available	Звук при включённом PIP/PBP; доступны только подключённые входы
+Spanish	Испанский
+Star – color only · Colorful Pearls – no settings	Star – только цвет · Colorful Pearls – без настроек
+Start minimized	Запускать свёрнутым
+Start with the system	Запускать вместе с системой
+Startup	Запуск
+Stopwatch	Секундомер
+Strength	Интенсивность
+Super Res	Super Res
+Swap pictures	Поменять картинки местами
+Switch the input at the end	Переключить вход в конце
+System	Система
+Thai	Тайский
+The colors return to their factory values (color temperature: Warm).	Цвета вернутся к заводским значениям (цветовая температура: Warm).
+The monitor does not answer (is it showing another input?). Switch it to this computer and the app connects by itself	Монитор не отвечает (возможно, показывает другой вход?). Переключите его на этот компьютер, и приложение подключится само
+The monitor does not report the package, choose it yourself. With the 2025-09-20 package DyDs works together with Adaptive-Sync	Монитор не сообщает пакет, выберите его сами. С пакетом 2025-09-20 DyDs работает вместе с Adaptive-Sync
+The monitor's USB ports charge while it sleeps	USB-порты монитора заряжают устройства, пока он спит
+Theme	Тема
+Theme colors	Цвета темы
+Time (min)	Время (мин)
+Toggles	Переключатели
+Top left	Вверху слева
+Top right	Вверху справа
+Transparency	Прозрачность
+Tray	Трей
+Tray icon	Значок в трее
+Turkish	Турецкий
+Turn off	Выключить
+Turn the monitor off	Выключить монитор
+Turn the monitor off?	Выключить монитор?
+USB hub	USB-концентратор
+USB power in sleep	Питание USB в режиме сна
+Ukrainian	Украинский
+Usage time	Время работы
+Vertical position	Положение по вертикали
+Vietnamese	Вьетнамский
+Volume	Громкость
+Waiting for the monitor...	Ожидание монитора...
+Website	Веб-сайт
+Which upstream port serves the monitor's USB ports	Какой входящий порт обслуживает USB-порты монитора
+While Color Enhance is on it sets the saturation itself: the sliders show the values for its level and are locked	Пока Color Enhance включён, он сам задаёт насыщенность: ползунки показывают значения его уровня и заблокированы
+White	Белый
+Wide screen	Широкоформатный
+With PIP/PBP on, the monitor disables DCR, HDR, Adaptive-Sync, DyDs, gaming overlays and more	При включённом PIP/PBP монитор отключает DCR, HDR, Adaptive-Sync, DyDs, игровые наложения и другое
+Yellow	Жёлтый
+Yellow (Y)	Жёлтый (Y)
+Zoom	Масштаб
+settings	настроек
+Auto	Авто
+Low	Низкий
+High	Высокий
+Normal	Обычный
+Warm	Тёплый
+Natural	Естественный
+Cold	Холодный
+Standard	Стандартный
+Light sensor	Датчик освещённости
+Switch of the light sensor (code DA through 99, as in the manufacturer's tool). Not tried on a real monitor: the P275MV PLUS does not support it	Переключатель датчика освещённости (код DA через 99, как в программе производителя). Не проверялся на реальном мониторе: P275MV PLUS его не поддерживает
+Linked displays	Связанные экраны
+The brightness slider also controls the selected displays	Ползунок яркости управляет также выбранными экранами
+Built-in display	Встроенный экран
+Automatic brightness	Автояркость
+From the laptop's light sensor	По датчику освещённости ноутбука
+The brightness of the monitor and of the linked displays follows the light in the room. A change made with the slider lasts until the light changes again	Яркость монитора и связанных экранов следует за освещением в комнате. Изменение ползунком действует до следующего изменения освещения

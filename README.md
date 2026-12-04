@@ -25,6 +25,10 @@ with Titan Army.
 
 - **Overview:** the monitor with your wallpaper on its screen, resolution, refresh rate and scaling of the output,
   aspect ratio.
+- **Scenes:** save the monitor's current settings under a name (work, gaming, movie...) and apply them in one click,
+  from the *Scenes* page or the tray menu. A scene keeps the picture mode, brightness, contrast, gamma, HDR, DCR,
+  local dimming, DyDs, Adaptive-Sync, LED, volume and more, and it can end with a switch of the input (see the
+  [FAQ](FAQ.md) for the limits of switching back). The settings are written in the order the monitor accepts them.
 - **Picture mode:** all 15 modes (Standard, RTS, FPS, MOBA, Movie, Reading, Night, Eye Care, MacView, E-book, sRGB,
   AdobeRGB, DCI-P3, DyDs/ULL FPS, DyDs/LD) in their Default or Custom variant, and everything saved in a profile, in
   the order of the OSD:
@@ -47,13 +51,25 @@ with Titan Army.
 - **Desktop integration:**
   - The resolution, refresh rate and scaling of the monitor's output can be changed (KDE Plasma and COSMIC on
     Wayland).
-  - System HDR follows the monitor's HDR setting: turning HDR on in the app also turns it on in the system, and the
-    other way round when it is turned off (KDE Plasma).
+  - System HDR follows the HDR you set in the app: turning HDR on in the app also turns it on in the system, and
+    off when you turn it off (KDE Plasma). What the monitor reports by itself (for example after you switch its
+    input) is only shown, it never changes the system.
   - The overview shows the monitor with your wallpaper (KDE Plasma).
+- **Linked displays and automatic brightness (laptops):** the brightness slider can also drive the built-in display of
+  the laptop (*Monitor → Linked displays*, through systemd-logind, no root needed), and the brightness of both can
+  follow the laptop's ambient light sensor (*Monitor → Automatic brightness*, needs `iio-sensor-proxy`).
 - **Tray menu:** up to 5 favorite picture modes (star next to the mode) and 5 favorite settings. Hold Ctrl (or the
   key chosen in Preferences) to show the stars next to the settings.
-- **Stays in sync with the OSD:** changes made with the monitor's buttons appear in the app within a few seconds.
-- English and Polish, light and dark theme, autostart (optionally minimized to the tray), narrow-window layout.
+- **Model aware:** the models of the P275M* series are recognised from the monitor's EDID name, and
+  only what the model has is shown (DyDs, RGB lighting, USB settings, light sensor); see the [FAQ](FAQ.md).
+- **Stays in sync with the OSD:** changes made with the monitor's buttons appear in the app within a few seconds,
+  and after the computer wakes up from sleep, or the monitor comes back from another input, everything is read from
+  the monitor again.
+- **22 languages**, the same as the monitor's OSD (Arabic, Chinese simplified and traditional, Dutch, English, Finnish,
+  French, German, Greek, Hindi, Italian, Japanese, Korean, Polish, Portuguese, Brazilian Portuguese, Russian, Spanish,
+  Thai, Turkish, Ukrainian, Vietnamese), chosen in Preferences or taken from the system. Arabic mirrors the layout.
+  Apart from English and Polish the translations are machine-made: corrections are welcome (see the FAQ).
+- Light and dark theme, autostart (optionally minimized to the tray), narrow-window layout.
 
 The protocol, every VCP code and the tools used to find them are documented in
 [docs/p275mv_plus.md](docs/p275mv_plus.md).
@@ -144,6 +160,9 @@ The script builds a release binary, installs it to `~/.local/bin/titan_control`,
 Start **Titan Control** from the application menu (or run `titan_control`).
 
 - The app finds the monitor, reads its settings and opens the window. Closing the window keeps it in the tray.
+- Only one instance runs: starting the app again (from the application menu or a search field) brings the running
+  window forward. *Start minimized* applies only to the start at login (the autostart entry passes `--autostart`);
+  starting the app by hand always shows the window.
 - The refresh button in the header reads everything from the monitor again: info, display mode, wallpaper and all
   settings.
 - Settings that the monitor does not allow at the moment (see the [FAQ](FAQ.md)) are greyed out.

@@ -1,0 +1,251 @@
+# 日本語: translations of the English texts (machine-translated, corrections welcome). Format: English<TAB>translation
+6-axis color	6軸カラー
+A set of monitor settings under one name, e.g. work, gaming, movie. Apply a scene here or from the tray menu; it can also switch the input (last: switching back from another input is only possible with the monitor's buttons)	モニターの設定を1つの名前にまとめたものです（例：仕事、ゲーム、映画）。シーンはここまたはトレイメニューから適用できます。入力の切り替えも含められます（最後に実行：別の入力から戻すにはモニターのボタンが必要です）
+About	このアプリについて
+Active mode	現在のモード
+Adaptive-Sync	Adaptive-Sync
+All monitor settings return to their factory values.	モニターのすべての設定が工場出荷時の値に戻ります。
+App language	アプリの言語
+Appearance	外観
+Apply automatically at (HH:MM, empty = manual only)	指定した時刻に自動で適用（HH:MM、空欄 = 手動のみ）
+Apply the scene	シーンを適用
+Arabic	アラビア語
+Aspect ratio	アスペクト比
+Audio	オーディオ
+Audio source	音声ソース
+Backlight	バックライト
+Basic	基本
+Blue	青
+Blue (B)	青 (B)
+Bottom left	左下
+Bottom right	右下
+Break reminder	休憩リマインダー
+Brightness	明るさ
+Brightness and contrast return to their factory values (90 / 50).	明るさとコントラストが工場出荷時の値（90 / 50）に戻ります。
+CR Enhance	CR Enhance
+Cancel	キャンセル
+Center	中央
+Chinese (simplified)	中国語（簡体字）
+Chinese (traditional)	中国語（繁体字）
+Color	色
+Color Enhance	Color Enhance
+Color temperature	色温度
+Colorful (Breathe and Plain Water only)	カラフル（Breathe と Plain Water のみ）
+Colorful Water effect only	Colorful Water エフェクトのみ
+Connecting to the monitor…	モニターに接続しています…
+Contrast	コントラスト
+Crosshair	照準
+Custom	カスタム
+Cyan	シアン
+Cyan (C)	シアン (C)
+DCR	DCR
+Dark	ダーク
+Default	デフォルト
+Delete	削除
+Detecting monitors...	モニターを検出しています...
+Display mode	表示モード
+Display time (s)	表示時間（秒）
+Dutch	オランダ語
+DyDs	DyDs
+Dynamic OD	Dynamic OD
+Dynamic contrast	ダイナミックコントラスト
+Edit the scene	シーンを編集
+Editable only for User 1–3	ユーザー1〜3のみ編集可能
+Effect	エフェクト
+Effects	エフェクト
+English	英語
+Every action asks for confirmation	すべての操作で確認が表示されます
+Eyeshield Reminder. Over DDC it can only be turned on (every 30 min) or off; set another interval in the OSD	Eyeshield リマインダー。DDC ではオン（30分ごと）かオフにしかできません。ほかの間隔は OSD で設定してください
+FPS/Hz counter	FPS/Hz カウンター
+Favorites key	お気に入りキー
+Finnish	フィンランド語
+French	フランス語
+Front	前面
+Front / rear colors	前面 / 背面の色
+Full	フル
+Game time	ゲーム時間
+Gamma	ガンマ
+General	一般
+German	ドイツ語
+Greek	ギリシャ語
+Green	緑
+Green (G)	緑 (G)
+HDR	HDR
+Halo Control	Halo Control
+Hawkeye Vision	Hawkeye Vision
+Hide	非表示
+Highest	最強
+Hold the key to show stars next to settings and add them to the tray menu (up to 5)	キーを押し続けると設定の横に星が表示され、トレイメニューに追加できます（最大5個）
+Horizontal position	水平位置
+How the monitor scales the input signal. 21:9 needs a wide screen mode (e.g. 3K Wide), which the monitor does not accept over DDC	モニターが入力信号をどうスケーリングするか。21:9 にはワイド画面モード（例：3K Wide）が必要ですが、モニターは DDC では受け付けません
+Hue	色相
+Information	情報
+Input source	入力ソース
+Inputs and audio	入力とオーディオ
+Installed firmware package	インストール済みのファームウェアパッケージ
+Italian	イタリア語
+Japanese	日本語
+Korean	韓国語
+LED backlight	LED バックライト
+LED brightness	LED の明るさ
+LED lighting	LED ライティング
+Language	言語
+Large	大
+Level	レベル
+Light	ライト
+Lighting	ライティング
+Limited	制限付き
+Loading cached settings...	保存済みの設定を読み込んでいます...
+Local dimming	ローカルディミング
+Locks buttons 2 and 3 (Custom 1 / Custom 2)	ボタン2と3（Custom 1 / Custom 2）をロックします
+Locks the menu buttons on the monitor	モニターのメニューボタンをロックします
+Low Blue Light	Low Blue Light
+Magenta	マゼンタ
+Magenta (M)	マゼンタ (M)
+Magnifier	拡大鏡
+Main menu	メインメニュー
+Medium	中
+Mode	モード
+Mode settings	モード設定
+Monitor	モニター
+Monitor picture	モニターの画像
+Mute	ミュート
+Name	名前
+Name, input, delete	名前、入力、削除
+New scene	新しいシーン
+Night Vision	Night Vision
+No change	変更なし
+No saved scenes	保存されたシーンはありません
+Not available while Adaptive-Sync is on	Adaptive-Sync がオンの間は使えません
+OSD lock	OSD ロック
+OSD menu	OSD メニュー
+Off	オフ
+On KDE Plasma (Wayland) it also turns HDR on and off in the system. With firmware 2025-09-20, while HDR is on in both the monitor and the system, these are locked: picture mode, brightness, contrast, DCR, Low Blue Light, Color Enhance, CR Enhance, Shadow Balance, Night Vision, DyDs, turning local dimming off, RGB range and the magnifier	KDE Plasma（Wayland）ではシステムの HDR もオン/オフします。ファームウェア 2025-09-20 では、モニターとシステムの両方で HDR がオンの間、次の項目がロックされます：画質モード、明るさ、コントラスト、DCR、Low Blue Light、Color Enhance、CR Enhance、Shadow Balance、Night Vision、DyDs、ローカルディミングのオフ、RGB 範囲、拡大鏡
+Only the monitor's power button turns it on again.	再びオンにできるのはモニターの電源ボタンだけです。
+Only with local dimming on	ローカルディミングがオンのときのみ
+Options	オプション
+Overlays	オーバーレイ
+Overview	概要
+PIP (picture in picture)	PIP（ピクチャーインピクチャー）
+PIP mode only	PIP モードのみ
+Performance	パフォーマンス
+Picture in picture	ピクチャーインピクチャー
+Picture mode	画質モード
+Polish	ポーランド語
+Portuguese	ポルトガル語
+Portuguese (Brazil)	ポルトガル語（ブラジル）
+Position	位置
+Position and transparency	位置と透明度
+Power	電源
+Power LED	電源 LED
+Power saving	省電力
+Preferences	設定
+Purple	紫
+Quit	終了
+RGB	RGB
+RGB range (Output Range)	RGB 範囲 (Output Range)
+Read the monitor info and settings again	モニターの情報と設定を再読み込み
+Reading the picture profile...	画質プロファイルを読み込んでいます...
+Rear	背面
+Red	赤
+Red (R)	赤 (R)
+Refresh rate	リフレッシュレート
+Report a bug	バグを報告
+Reset	リセット
+Reset PIP settings	PIP の設定をリセット
+Reset brightness and contrast	明るさとコントラストをリセット
+Reset brightness and contrast?	明るさとコントラストをリセットしますか？
+Reset colors	色をリセット
+Reset colors?	色をリセットしますか？
+Resolution	解像度
+Restore	復元
+Restore factory settings	工場出荷時の設定に戻す
+Restore factory settings?	工場出荷時の設定に戻しますか？
+Russian	ロシア語
+Saturation	彩度
+Save	保存
+Save the current settings as a scene…	現在の設定をシーンとして保存…
+Save the monitor's current settings in this scene	モニターの現在の設定をこのシーンに保存
+Saved scenes	保存済みのシーン
+Scaling	スケーリング
+Scene	シーン
+Scenes	シーン
+Screen size (DualMode)	画面サイズ (DualMode)
+Searching for monitor...	モニターを検索しています...
+Searching for monitors...	モニターを検索しています...
+Secondary source	サブソース
+Shadow Balance	Shadow Balance
+Shape	形
+Sharpness	シャープネス
+Shortcut button lock	ショートカットボタンのロック
+Show	表示
+Show the log file	ログファイルを表示
+Signal	信号
+Size	サイズ
+Sliders	スライダー
+Small	小
+Soft	ソフト
+Sound while PIP/PBP is on; only connected inputs are available	PIP/PBP がオンのときの音声。接続されている入力のみ使用できます
+Spanish	スペイン語
+Star – color only · Colorful Pearls – no settings	Star – 色のみ · Colorful Pearls – 設定なし
+Start minimized	最小化して起動
+Start with the system	システムと一緒に起動
+Startup	起動
+Stopwatch	ストップウォッチ
+Strength	強さ
+Super Res	Super Res
+Swap pictures	画像を入れ替え
+Switch the input at the end	最後に入力を切り替える
+System	システム
+Thai	タイ語
+The colors return to their factory values (color temperature: Warm).	色が工場出荷時の値（色温度：Warm）に戻ります。
+The monitor does not answer (is it showing another input?). Switch it to this computer and the app connects by itself	モニターが応答しません（別の入力を表示していませんか？）。このコンピューターに切り替えると、アプリが自動的に接続します
+The monitor does not report the package, choose it yourself. With the 2025-09-20 package DyDs works together with Adaptive-Sync	モニターがパッケージを報告しないため、ご自分で選んでください。パッケージ 2025-09-20 では DyDs が Adaptive-Sync と併用できます
+The monitor's USB ports charge while it sleeps	スリープ中もモニターの USB ポートで充電します
+Theme	テーマ
+Theme colors	テーマカラー
+Time (min)	時間（分）
+Toggles	スイッチ
+Top left	左上
+Top right	右上
+Transparency	透明度
+Tray	トレイ
+Tray icon	トレイアイコン
+Turkish	トルコ語
+Turn off	オフにする
+Turn the monitor off	モニターをオフにする
+Turn the monitor off?	モニターをオフにしますか？
+USB hub	USB ハブ
+USB power in sleep	スリープ中の USB 給電
+Ukrainian	ウクライナ語
+Usage time	使用時間
+Vertical position	垂直位置
+Vietnamese	ベトナム語
+Volume	音量
+Waiting for the monitor...	モニターを待っています...
+Website	ウェブサイト
+Which upstream port serves the monitor's USB ports	モニターの USB ポートを担当するアップストリームポート
+While Color Enhance is on it sets the saturation itself: the sliders show the values for its level and are locked	Color Enhance がオンの間は彩度を自動で設定します。スライダーはそのレベルの値を表示し、ロックされます
+White	白
+Wide screen	ワイド画面
+With PIP/PBP on, the monitor disables DCR, HDR, Adaptive-Sync, DyDs, gaming overlays and more	PIP/PBP がオンのとき、モニターは DCR、HDR、Adaptive-Sync、DyDs、ゲーム用オーバーレイなどを無効にします
+Yellow	黄
+Yellow (Y)	黄 (Y)
+Zoom	ズーム
+settings	件の設定
+Auto	自動
+Low	低
+High	高
+Normal	通常
+Warm	暖色
+Natural	ナチュラル
+Cold	寒色
+Standard	標準
+Light sensor	明るさセンサー
+Switch of the light sensor (code DA through 99, as in the manufacturer's tool). Not tried on a real monitor: the P275MV PLUS does not support it	明るさセンサーのスイッチ（コード DA、99 経由。メーカーのツールと同じ）。実機では未確認：P275MV PLUS は対応していません
+Linked displays	連動するディスプレイ
+The brightness slider also controls the selected displays	明るさスライダーで選択したディスプレイも操作します
+Built-in display	内蔵ディスプレイ
+Automatic brightness	自動輝度
+From the laptop's light sensor	ノートPCの照度センサーに合わせる
+The brightness of the monitor and of the linked displays follows the light in the room. A change made with the slider lasts until the light changes again	モニターと連動ディスプレイの明るさが部屋の明るさに追従します。スライダーでの変更は、明るさが次に変わるまで有効です

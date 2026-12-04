@@ -1,0 +1,251 @@
+# Suomi: translations of the English texts (machine-translated, corrections welcome). Format: English<TAB>translation
+6-axis color	6-akselinen väri
+A set of monitor settings under one name, e.g. work, gaming, movie. Apply a scene here or from the tray menu; it can also switch the input (last: switching back from another input is only possible with the monitor's buttons)	Joukko näytön asetuksia yhden nimen alla, esim. työ, pelaus, elokuva. Tilanteen voi ottaa käyttöön täällä tai ilmaisinalueen valikosta; se voi myös vaihtaa tuloa (lopuksi: paluu toisesta tulosta onnistuu vain näytön painikkeilla)
+About	Tietoja
+Active mode	Aktiivinen tila
+Adaptive-Sync	Adaptive-Sync
+All monitor settings return to their factory values.	Kaikki näytön asetukset palautuvat tehdasarvoihin.
+App language	Sovelluksen kieli
+Appearance	Ulkoasu
+Apply automatically at (HH:MM, empty = manual only)	Ota automaattisesti käyttöön kello (TT:MM, tyhjä = vain käsin)
+Apply the scene	Ota tilanne käyttöön
+Arabic	Arabia
+Aspect ratio	Kuvasuhde
+Audio	Ääni
+Audio source	Äänilähde
+Backlight	Taustavalo
+Basic	Perus
+Blue	Sininen
+Blue (B)	Sininen (B)
+Bottom left	Vasen alakulma
+Bottom right	Oikea alakulma
+Break reminder	Taukomuistutus
+Brightness	Kirkkaus
+Brightness and contrast return to their factory values (90 / 50).	Kirkkaus ja kontrasti palautuvat tehdasarvoihin (90 / 50).
+CR Enhance	CR Enhance
+Cancel	Peruuta
+Center	Keskellä
+Chinese (simplified)	Kiina (yksinkertaistettu)
+Chinese (traditional)	Kiina (perinteinen)
+Color	Väri
+Color Enhance	Color Enhance
+Color temperature	Värilämpötila
+Colorful (Breathe and Plain Water only)	Monivärinen (vain Breathe ja Plain Water)
+Colorful Water effect only	Vain Colorful Water -tehosteessa
+Connecting to the monitor…	Yhdistetään näyttöön…
+Contrast	Kontrasti
+Crosshair	Tähtäin
+Custom	Mukautettu
+Cyan	Syaani
+Cyan (C)	Syaani (C)
+DCR	DCR
+Dark	Tumma
+Default	Oletus
+Delete	Poista
+Detecting monitors...	Tunnistetaan näyttöjä...
+Display mode	Näyttötila
+Display time (s)	Näyttöaika (s)
+Dutch	Hollanti
+DyDs	DyDs
+Dynamic OD	Dynamic OD
+Dynamic contrast	Dynaaminen kontrasti
+Edit the scene	Muokkaa tilannetta
+Editable only for User 1–3	Muokattavissa vain käyttäjille 1–3
+Effect	Tehoste
+Effects	Tehosteet
+English	Englanti
+Every action asks for confirmation	Jokainen toiminto pyytää vahvistuksen
+Eyeshield Reminder. Over DDC it can only be turned on (every 30 min) or off; set another interval in the OSD	Eyeshield-muistutus. DDC:n kautta sen voi vain ottaa käyttöön (30 min välein) tai poistaa käytöstä; muun välin voi asettaa OSD:ssä
+FPS/Hz counter	FPS/Hz-laskuri
+Favorites key	Suosikkinäppäin
+Finnish	Suomi
+French	Ranska
+Front	Edessä
+Front / rear colors	Etu- / takavärit
+Full	Täysi
+Game time	Peliaika
+Gamma	Gamma
+General	Yleiset
+German	Saksa
+Greek	Kreikka
+Green	Vihreä
+Green (G)	Vihreä (G)
+HDR	HDR
+Halo Control	Halo Control
+Hawkeye Vision	Hawkeye Vision
+Hide	Piilota
+Highest	Korkein
+Hold the key to show stars next to settings and add them to the tray menu (up to 5)	Pidä näppäintä painettuna näyttääksesi tähdet asetusten vieressä ja lisätäksesi ne ilmaisinalueen valikkoon (enintään 5)
+Horizontal position	Vaakasuuntainen sijainti
+How the monitor scales the input signal. 21:9 needs a wide screen mode (e.g. 3K Wide), which the monitor does not accept over DDC	Miten näyttö skaalaa tulosignaalin. 21:9 vaatii leveän näyttötilan (esim. 3K Wide), jota näyttö ei hyväksy DDC:n kautta
+Hue	Sävy
+Information	Tiedot
+Input source	Tulolähde
+Inputs and audio	Tulot ja ääni
+Installed firmware package	Asennettu laiteohjelmistopaketti
+Italian	Italia
+Japanese	Japani
+Korean	Korea
+LED backlight	LED-taustavalo
+LED brightness	LEDin kirkkaus
+LED lighting	LED-valaistus
+Language	Kieli
+Large	Suuri
+Level	Taso
+Light	Vaalea
+Lighting	Valaistus
+Limited	Rajoitettu
+Loading cached settings...	Ladataan tallennettuja asetuksia...
+Local dimming	Paikallinen himmennys
+Locks buttons 2 and 3 (Custom 1 / Custom 2)	Lukitsee painikkeet 2 ja 3 (Custom 1 / Custom 2)
+Locks the menu buttons on the monitor	Lukitsee näytön valikkopainikkeet
+Low Blue Light	Low Blue Light
+Magenta	Magenta
+Magenta (M)	Magenta (M)
+Magnifier	Suurennuslasi
+Main menu	Päävalikko
+Medium	Keskitaso
+Mode	Tila
+Mode settings	Tilan asetukset
+Monitor	Näyttö
+Monitor picture	Näytön kuva
+Mute	Mykistä
+Name	Nimi
+Name, input, delete	Nimi, tulo, poisto
+New scene	Uusi tilanne
+Night Vision	Night Vision
+No change	Ei muutosta
+No saved scenes	Ei tallennettuja tilanteita
+Not available while Adaptive-Sync is on	Ei käytettävissä, kun Adaptive-Sync on päällä
+OSD lock	OSD-lukitus
+OSD menu	OSD-valikko
+Off	Pois
+On KDE Plasma (Wayland) it also turns HDR on and off in the system. With firmware 2025-09-20, while HDR is on in both the monitor and the system, these are locked: picture mode, brightness, contrast, DCR, Low Blue Light, Color Enhance, CR Enhance, Shadow Balance, Night Vision, DyDs, turning local dimming off, RGB range and the magnifier	KDE Plasmassa (Wayland) se kytkee myös järjestelmän HDR:n päälle ja pois. Laiteohjelmistolla 2025-09-20 seuraavat on lukittu, kun HDR on päällä sekä näytössä että järjestelmässä: kuvatila, kirkkaus, kontrasti, DCR, Low Blue Light, Color Enhance, CR Enhance, Shadow Balance, Night Vision, DyDs, paikallisen himmennyksen poiskytkeminen, RGB-alue ja suurennuslasi
+Only the monitor's power button turns it on again.	Vain näytön virtapainike kytkee sen takaisin päälle.
+Only with local dimming on	Vain, kun paikallinen himmennys on päällä
+Options	Valinnat
+Overlays	Peittokuvat
+Overview	Yleiskatsaus
+PIP (picture in picture)	PIP (kuva kuvassa)
+PIP mode only	Vain PIP-tilassa
+Performance	Suorituskyky
+Picture in picture	Kuva kuvassa
+Picture mode	Kuvatila
+Polish	Puola
+Portuguese	Portugali
+Portuguese (Brazil)	Portugali (Brasilia)
+Position	Sijainti
+Position and transparency	Sijainti ja läpinäkyvyys
+Power	Virta
+Power LED	Virran LED
+Power saving	Virransäästö
+Preferences	Asetukset
+Purple	Violetti
+Quit	Lopeta
+RGB	RGB
+RGB range (Output Range)	RGB-alue (Output Range)
+Read the monitor info and settings again	Lue näytön tiedot ja asetukset uudelleen
+Reading the picture profile...	Luetaan kuvaprofiilia...
+Rear	Takana
+Red	Punainen
+Red (R)	Punainen (R)
+Refresh rate	Virkistystaajuus
+Report a bug	Ilmoita virheestä
+Reset	Palauta
+Reset PIP settings	Palauta PIP-asetukset
+Reset brightness and contrast	Palauta kirkkaus ja kontrasti
+Reset brightness and contrast?	Palautetaanko kirkkaus ja kontrasti?
+Reset colors	Palauta värit
+Reset colors?	Palautetaanko värit?
+Resolution	Tarkkuus
+Restore	Palautus
+Restore factory settings	Palauta tehdasasetukset
+Restore factory settings?	Palautetaanko tehdasasetukset?
+Russian	Venäjä
+Saturation	Kyllästys
+Save	Tallenna
+Save the current settings as a scene…	Tallenna nykyiset asetukset tilanteeksi…
+Save the monitor's current settings in this scene	Tallenna näytön nykyiset asetukset tähän tilanteeseen
+Saved scenes	Tallennetut tilanteet
+Scaling	Skaalaus
+Scene	Tilanne
+Scenes	Tilanteet
+Screen size (DualMode)	Näytön koko (DualMode)
+Searching for monitor...	Etsitään näyttöä...
+Searching for monitors...	Etsitään näyttöjä...
+Secondary source	Toissijainen lähde
+Shadow Balance	Shadow Balance
+Shape	Muoto
+Sharpness	Terävyys
+Shortcut button lock	Pikapainikkeiden lukitus
+Show	Näytä
+Show the log file	Näytä lokitiedosto
+Signal	Signaali
+Size	Koko
+Sliders	Liukusäätimet
+Small	Pieni
+Soft	Pehmeä
+Sound while PIP/PBP is on; only connected inputs are available	Ääni, kun PIP/PBP on päällä; vain liitetyt tulot ovat käytettävissä
+Spanish	Espanja
+Star – color only · Colorful Pearls – no settings	Star – vain väri · Colorful Pearls – ei asetuksia
+Start minimized	Käynnistä pienennettynä
+Start with the system	Käynnistä järjestelmän mukana
+Startup	Käynnistys
+Stopwatch	Sekuntikello
+Strength	Voimakkuus
+Super Res	Super Res
+Swap pictures	Vaihda kuvat keskenään
+Switch the input at the end	Vaihda tuloa lopuksi
+System	Järjestelmä
+Thai	Thai
+The colors return to their factory values (color temperature: Warm).	Värit palautuvat tehdasarvoihin (värilämpötila: Warm).
+The monitor does not answer (is it showing another input?). Switch it to this computer and the app connects by itself	Näyttö ei vastaa (näyttääkö se toista tuloa?). Vaihda se tähän tietokoneeseen, niin sovellus yhdistää itsestään
+The monitor does not report the package, choose it yourself. With the 2025-09-20 package DyDs works together with Adaptive-Sync	Näyttö ei ilmoita pakettia, valitse se itse. Paketilla 2025-09-20 DyDs toimii yhdessä Adaptive-Syncin kanssa
+The monitor's USB ports charge while it sleeps	Näytön USB-portit lataavat sen nukkuessa
+Theme	Teema
+Theme colors	Teeman värit
+Time (min)	Aika (min)
+Toggles	Kytkimet
+Top left	Vasen yläkulma
+Top right	Oikea yläkulma
+Transparency	Läpinäkyvyys
+Tray	Ilmaisinalue
+Tray icon	Ilmaisinalueen kuvake
+Turkish	Turkki
+Turn off	Sammuta
+Turn the monitor off	Sammuta näyttö
+Turn the monitor off?	Sammutetaanko näyttö?
+USB hub	USB-keskitin
+USB power in sleep	USB-virta lepotilassa
+Ukrainian	Ukraina
+Usage time	Käyttöaika
+Vertical position	Pystysuuntainen sijainti
+Vietnamese	Vietnam
+Volume	Äänenvoimakkuus
+Waiting for the monitor...	Odotetaan näyttöä...
+Website	Verkkosivusto
+Which upstream port serves the monitor's USB ports	Mikä lähtevä portti palvelee näytön USB-portteja
+While Color Enhance is on it sets the saturation itself: the sliders show the values for its level and are locked	Kun Color Enhance on päällä, se asettaa kyllästyksen itse: liukusäätimet näyttävät sen tason arvot ja ovat lukittuja
+White	Valkoinen
+Wide screen	Laajakuva
+With PIP/PBP on, the monitor disables DCR, HDR, Adaptive-Sync, DyDs, gaming overlays and more	Kun PIP/PBP on päällä, näyttö poistaa käytöstä DCR:n, HDR:n, Adaptive-Syncin, DyDs:n, pelien peittokuvat ja muuta
+Yellow	Keltainen
+Yellow (Y)	Keltainen (Y)
+Zoom	Zoomaus
+settings	asetusta
+Auto	Auto
+Low	Matala
+High	Korkea
+Normal	Normaali
+Warm	Lämmin
+Natural	Luonnollinen
+Cold	Kylmä
+Standard	Vakio
+Light sensor	Valoanturi
+Switch of the light sensor (code DA through 99, as in the manufacturer's tool). Not tried on a real monitor: the P275MV PLUS does not support it	Valoanturin kytkin (koodi DA 99:n kautta, kuten valmistajan ohjelmassa). Ei kokeiltu oikealla näytöllä: P275MV PLUS ei tue sitä
+Linked displays	Linkitetyt näytöt
+The brightness slider also controls the selected displays	Kirkkauden liukusäädin ohjaa myös valittuja näyttöjä
+Built-in display	Sisäänrakennettu näyttö
+Automatic brightness	Automaattinen kirkkaus
+From the laptop's light sensor	Kannettavan valoanturin mukaan
+The brightness of the monitor and of the linked displays follows the light in the room. A change made with the slider lasts until the light changes again	Näytön ja linkitettyjen näyttöjen kirkkaus seuraa huoneen valoa. Liukusäätimellä tehty muutos pysyy, kunnes valo muuttuu uudelleen

@@ -1,0 +1,251 @@
+# 한국어: translations of the English texts (machine-translated, corrections welcome). Format: English<TAB>translation
+6-axis color	6축 색상
+A set of monitor settings under one name, e.g. work, gaming, movie. Apply a scene here or from the tray menu; it can also switch the input (last: switching back from another input is only possible with the monitor's buttons)	하나의 이름으로 묶은 모니터 설정 모음입니다(예: 작업, 게임, 영화). 장면은 여기에서 또는 트레이 메뉴에서 적용할 수 있으며 입력도 전환할 수 있습니다(마지막에 실행: 다른 입력에서 돌아오려면 모니터의 버튼이 필요합니다)
+About	정보
+Active mode	사용 중인 모드
+Adaptive-Sync	Adaptive-Sync
+All monitor settings return to their factory values.	모든 모니터 설정이 공장 기본값으로 돌아갑니다.
+App language	앱 언어
+Appearance	모양
+Apply automatically at (HH:MM, empty = manual only)	지정한 시각에 자동 적용 (HH:MM, 비어 있음 = 수동만)
+Apply the scene	장면 적용
+Arabic	아랍어
+Aspect ratio	화면 비율
+Audio	오디오
+Audio source	오디오 소스
+Backlight	백라이트
+Basic	기본
+Blue	파랑
+Blue (B)	파랑 (B)
+Bottom left	왼쪽 아래
+Bottom right	오른쪽 아래
+Break reminder	휴식 알림
+Brightness	밝기
+Brightness and contrast return to their factory values (90 / 50).	밝기와 대비가 공장 기본값(90 / 50)으로 돌아갑니다.
+CR Enhance	CR Enhance
+Cancel	취소
+Center	가운데
+Chinese (simplified)	중국어(간체)
+Chinese (traditional)	중국어(번체)
+Color	색상
+Color Enhance	Color Enhance
+Color temperature	색온도
+Colorful (Breathe and Plain Water only)	다색 (Breathe와 Plain Water만)
+Colorful Water effect only	Colorful Water 효과에서만
+Connecting to the monitor…	모니터에 연결하는 중…
+Contrast	대비
+Crosshair	조준선
+Custom	사용자 지정
+Cyan	시안
+Cyan (C)	시안 (C)
+DCR	DCR
+Dark	어둡게
+Default	기본값
+Delete	삭제
+Detecting monitors...	모니터를 감지하는 중...
+Display mode	화면 모드
+Display time (s)	표시 시간(초)
+Dutch	네덜란드어
+DyDs	DyDs
+Dynamic OD	Dynamic OD
+Dynamic contrast	다이내믹 콘트라스트
+Edit the scene	장면 편집
+Editable only for User 1–3	사용자 1–3에서만 편집할 수 있습니다
+Effect	효과
+Effects	효과
+English	영어
+Every action asks for confirmation	모든 동작은 확인을 요청합니다
+Eyeshield Reminder. Over DDC it can only be turned on (every 30 min) or off; set another interval in the OSD	Eyeshield 알림. DDC로는 켜기(30분마다)와 끄기만 가능하며, 다른 간격은 OSD에서 설정합니다
+FPS/Hz counter	FPS/Hz 카운터
+Favorites key	즐겨찾기 키
+Finnish	핀란드어
+French	프랑스어
+Front	앞
+Front / rear colors	앞 / 뒤 색상
+Full	전체
+Game time	게임 시간
+Gamma	감마
+General	일반
+German	독일어
+Greek	그리스어
+Green	초록
+Green (G)	초록 (G)
+HDR	HDR
+Halo Control	Halo Control
+Hawkeye Vision	Hawkeye Vision
+Hide	숨기기
+Highest	최대
+Hold the key to show stars next to settings and add them to the tray menu (up to 5)	키를 누르고 있으면 설정 옆에 별이 표시되며 트레이 메뉴에 추가할 수 있습니다(최대 5개)
+Horizontal position	가로 위치
+How the monitor scales the input signal. 21:9 needs a wide screen mode (e.g. 3K Wide), which the monitor does not accept over DDC	모니터가 입력 신호를 확대/축소하는 방식입니다. 21:9에는 와이드 화면 모드(예: 3K Wide)가 필요하지만 모니터는 DDC로 이를 받지 않습니다
+Hue	색조
+Information	정보
+Input source	입력 소스
+Inputs and audio	입력 및 오디오
+Installed firmware package	설치된 펌웨어 패키지
+Italian	이탈리아어
+Japanese	일본어
+Korean	한국어
+LED backlight	LED 백라이트
+LED brightness	LED 밝기
+LED lighting	LED 조명
+Language	언어
+Large	크게
+Level	레벨
+Light	밝게
+Lighting	조명
+Limited	제한됨
+Loading cached settings...	저장된 설정을 불러오는 중...
+Local dimming	로컬 디밍
+Locks buttons 2 and 3 (Custom 1 / Custom 2)	버튼 2와 3(Custom 1 / Custom 2)을 잠급니다
+Locks the menu buttons on the monitor	모니터의 메뉴 버튼을 잠급니다
+Low Blue Light	Low Blue Light
+Magenta	마젠타
+Magenta (M)	마젠타 (M)
+Magnifier	돋보기
+Main menu	메인 메뉴
+Medium	중간
+Mode	모드
+Mode settings	모드 설정
+Monitor	모니터
+Monitor picture	모니터 화면
+Mute	음소거
+Name	이름
+Name, input, delete	이름, 입력, 삭제
+New scene	새 장면
+Night Vision	Night Vision
+No change	변경 없음
+No saved scenes	저장된 장면이 없습니다
+Not available while Adaptive-Sync is on	Adaptive-Sync가 켜져 있는 동안은 사용할 수 없습니다
+OSD lock	OSD 잠금
+OSD menu	OSD 메뉴
+Off	끄기
+On KDE Plasma (Wayland) it also turns HDR on and off in the system. With firmware 2025-09-20, while HDR is on in both the monitor and the system, these are locked: picture mode, brightness, contrast, DCR, Low Blue Light, Color Enhance, CR Enhance, Shadow Balance, Night Vision, DyDs, turning local dimming off, RGB range and the magnifier	KDE Plasma(Wayland)에서는 시스템의 HDR도 켜고 끕니다. 펌웨어 2025-09-20에서는 모니터와 시스템 모두 HDR이 켜져 있는 동안 다음 항목이 잠깁니다: 화면 모드, 밝기, 대비, DCR, Low Blue Light, Color Enhance, CR Enhance, Shadow Balance, Night Vision, DyDs, 로컬 디밍 끄기, RGB 범위, 돋보기
+Only the monitor's power button turns it on again.	모니터의 전원 버튼으로만 다시 켤 수 있습니다.
+Only with local dimming on	로컬 디밍이 켜져 있을 때만
+Options	옵션
+Overlays	오버레이
+Overview	개요
+PIP (picture in picture)	PIP(화면 속 화면)
+PIP mode only	PIP 모드에서만
+Performance	성능
+Picture in picture	화면 속 화면
+Picture mode	화면 모드
+Polish	폴란드어
+Portuguese	포르투갈어
+Portuguese (Brazil)	포르투갈어(브라질)
+Position	위치
+Position and transparency	위치 및 투명도
+Power	전원
+Power LED	전원 LED
+Power saving	절전
+Preferences	환경설정
+Purple	보라
+Quit	종료
+RGB	RGB
+RGB range (Output Range)	RGB 범위 (Output Range)
+Read the monitor info and settings again	모니터 정보와 설정 다시 읽기
+Reading the picture profile...	화면 프로필을 읽는 중...
+Rear	뒤
+Red	빨강
+Red (R)	빨강 (R)
+Refresh rate	주사율
+Report a bug	버그 신고
+Reset	초기화
+Reset PIP settings	PIP 설정 초기화
+Reset brightness and contrast	밝기와 대비 초기화
+Reset brightness and contrast?	밝기와 대비를 초기화할까요?
+Reset colors	색상 초기화
+Reset colors?	색상을 초기화할까요?
+Resolution	해상도
+Restore	복원
+Restore factory settings	공장 설정으로 복원
+Restore factory settings?	공장 설정으로 복원할까요?
+Russian	러시아어
+Saturation	채도
+Save	저장
+Save the current settings as a scene…	현재 설정을 장면으로 저장…
+Save the monitor's current settings in this scene	모니터의 현재 설정을 이 장면에 저장
+Saved scenes	저장된 장면
+Scaling	크기 조정
+Scene	장면
+Scenes	장면
+Screen size (DualMode)	화면 크기 (DualMode)
+Searching for monitor...	모니터를 검색하는 중...
+Searching for monitors...	모니터를 검색하는 중...
+Secondary source	보조 소스
+Shadow Balance	Shadow Balance
+Shape	모양
+Sharpness	선명도
+Shortcut button lock	단축 버튼 잠금
+Show	표시
+Show the log file	로그 파일 표시
+Signal	신호
+Size	크기
+Sliders	슬라이더
+Small	작게
+Soft	부드럽게
+Sound while PIP/PBP is on; only connected inputs are available	PIP/PBP가 켜져 있을 때의 소리입니다. 연결된 입력만 사용할 수 있습니다
+Spanish	스페인어
+Star – color only · Colorful Pearls – no settings	Star – 색상만 · Colorful Pearls – 설정 없음
+Start minimized	최소화된 상태로 시작
+Start with the system	시스템과 함께 시작
+Startup	시작
+Stopwatch	스톱워치
+Strength	강도
+Super Res	Super Res
+Swap pictures	화면 바꾸기
+Switch the input at the end	마지막에 입력 전환
+System	시스템
+Thai	태국어
+The colors return to their factory values (color temperature: Warm).	색상이 공장 기본값(색온도: Warm)으로 돌아갑니다.
+The monitor does not answer (is it showing another input?). Switch it to this computer and the app connects by itself	모니터가 응답하지 않습니다(다른 입력을 표시 중인가요?). 이 컴퓨터로 전환하면 앱이 스스로 연결됩니다
+The monitor does not report the package, choose it yourself. With the 2025-09-20 package DyDs works together with Adaptive-Sync	모니터가 패키지를 알려 주지 않으므로 직접 선택하세요. 2025-09-20 패키지에서는 DyDs가 Adaptive-Sync와 함께 작동합니다
+The monitor's USB ports charge while it sleeps	모니터의 USB 포트는 절전 중에도 충전합니다
+Theme	테마
+Theme colors	테마 색상
+Time (min)	시간(분)
+Toggles	스위치
+Top left	왼쪽 위
+Top right	오른쪽 위
+Transparency	투명도
+Tray	트레이
+Tray icon	트레이 아이콘
+Turkish	터키어
+Turn off	끄기
+Turn the monitor off	모니터 끄기
+Turn the monitor off?	모니터를 끌까요?
+USB hub	USB 허브
+USB power in sleep	절전 중 USB 전원
+Ukrainian	우크라이나어
+Usage time	사용 시간
+Vertical position	세로 위치
+Vietnamese	베트남어
+Volume	볼륨
+Waiting for the monitor...	모니터를 기다리는 중...
+Website	웹사이트
+Which upstream port serves the monitor's USB ports	모니터의 USB 포트를 담당하는 업스트림 포트
+While Color Enhance is on it sets the saturation itself: the sliders show the values for its level and are locked	Color Enhance가 켜져 있는 동안 채도를 스스로 설정합니다. 슬라이더는 해당 레벨의 값을 보여 주며 잠겨 있습니다
+White	흰색
+Wide screen	와이드 화면
+With PIP/PBP on, the monitor disables DCR, HDR, Adaptive-Sync, DyDs, gaming overlays and more	PIP/PBP가 켜져 있으면 모니터가 DCR, HDR, Adaptive-Sync, DyDs, 게임 오버레이 등을 비활성화합니다
+Yellow	노랑
+Yellow (Y)	노랑 (Y)
+Zoom	확대/축소
+settings	개 설정
+Auto	자동
+Low	낮음
+High	높음
+Normal	보통
+Warm	따뜻함
+Natural	자연스러움
+Cold	차가움
+Standard	표준
+Light sensor	조도 센서
+Switch of the light sensor (code DA through 99, as in the manufacturer's tool). Not tried on a real monitor: the P275MV PLUS does not support it	조도 센서 스위치(코드 DA, 99를 통해, 제조사 도구와 동일). 실제 모니터에서는 시험하지 않음: P275MV PLUS는 지원하지 않습니다
+Linked displays	연동 디스플레이
+The brightness slider also controls the selected displays	밝기 슬라이더가 선택한 디스플레이도 함께 조절합니다
+Built-in display	내장 디스플레이
+Automatic brightness	자동 밝기
+From the laptop's light sensor	노트북 조도 센서 기준
+The brightness of the monitor and of the linked displays follows the light in the room. A change made with the slider lasts until the light changes again	모니터와 연동 디스플레이의 밝기가 방의 조명에 맞춰집니다. 슬라이더로 바꾼 값은 조명이 다시 변할 때까지 유지됩니다

@@ -10,6 +10,9 @@ installation and usage see the [README](README.md); every VCP code is in [docs/p
 - [Why are some settings greyed out?](#why-are-some-settings-greyed-out)
 - [Why does DyDs switch Adaptive-Sync off?](#why-does-dyds-switch-adaptive-sync-off)
 - [How do I tell the P275MV PLUS from the P275MV PLUS Enhanced?](#how-do-i-tell-the-p275mv-plus-from-the-p275mv-plus-enhanced)
+- [What if the monitor shows another input (for example a console)?](#what-if-the-monitor-shows-another-input-for-example-a-console)
+- [How do scenes work, and can a scene switch the input?](#how-do-scenes-work-and-can-a-scene-switch-the-input)
+- [How do I fix or add a translation?](#how-do-i-fix-or-add-a-translation)
 - [Which firmware do I have?](#which-firmware-do-i-have)
 - [How do I update the firmware, and which file is for my monitor?](#how-do-i-update-the-firmware-and-which-file-is-for-my-monitor)
 - [The Halo Control slider does not show the value from the OSD](#the-halo-control-slider-does-not-show-the-value-from-the-osd)
@@ -19,10 +22,34 @@ installation and usage see the [README](README.md); every VCP code is in [docs/p
 
 ## Which monitors are supported?
 
-The **Titan Army P275MV PLUS**, regular and Enhanced (增强版) versions. Only an Enhanced unit has been tested.
-Other Titan Army models (P275MV, P275MV MAX, other Mstar-based monitors) may use the same scheme of manufacturer
-registers, but their codes and values are unknown and the app does not check the model. Basic MCCS settings such as
-brightness and contrast work on most monitors.
+The app is made for the **Titan Army P275M\* series** and has been tried only on a **P275MV PLUS** (Enhanced). The other
+models use the same manufacturer, controller family (Mstar) and, most likely, the same scheme of manufacturer
+registers, but their codes have not been checked, so treat everything below as "probably works".
+
+The app recognises the model from the name in the monitor's EDID (shown in *Monitor → Information → Model*) and offers
+only what that model has. The EDID of the P275MV PLUS and of its Enhanced version carries the same name, `P275MV PLUS`,
+so both are treated as one model. An unknown monitor keeps every setting.
+
+| Model | Panel, zones | Mode | HDR | DyDs | RGB lighting | Light sensor | USB hub / USB-C |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| P275MV | Fast IPS QD Mini LED, 576 | 4K 160 Hz | 1200 nits | no | no | no | yes (65 W) |
+| P275MV-A | IPS QD Mini LED, 1152 | 4K 144 Hz / FHD 288 Hz | HDR1000 | yes | no | **yes** | no |
+| P275MV PLUS (Enhanced) | Fast IPS QD Mini LED, 1152 | 4K 160 Hz / FHD 320 Hz | HDR1000 | yes | yes | no | yes (65 W) |
+| P275MV MAX | Fast IPS QD Mini LED, 2304 | 4K 170 Hz / FHD 340 Hz | HDR1400 | yes | yes | no | yes (90 W) |
+| P275MR | Fast IPS QD Mini LED, 576 | WQHD 180 Hz | 1000–1200 nits | ? | ? | ? | ? |
+| P275MS | Fast IPS QD Mini LED, 576 | WQHD 240 Hz | 1200 nits | no | no | no | no |
+| P275MS+ | Fast IPS QD Mini LED, 1152 | WQHD 320 Hz | HDR1000 | yes | yes | **yes** | no |
+
+What the app does with it: it hides DyDs (and the DyDs picture modes), the Lighting page and the USB settings on
+the models that do not have them, and shows a **Light sensor** switch on the models that have a sensor. `?` means
+unknown: nothing is hidden. The table comes from the manufacturer's and retailers' pages and reviews (October 2026)
+and from the owner's notes. It is **not verified on the other models**, so a wrong row only costs a hidden setting:
+choose another model in *Information* to get it back, and please tell us (or edit `src/models.rs`) if a row is wrong.
+
+The **light sensor switch** writes code `DA` (the code the manufacturer's tool uses) and has never been tried on a
+model that has the sensor; the P275MV PLUS has no sensor and ignores it.
+
+Basic MCCS settings such as brightness and contrast work on most monitors.
 
 ## Why is there no light sensor switch?
 
@@ -97,6 +124,45 @@ If your monitor has them, it is the Enhanced one; if the list ends at DCI-P3, it
 This distinction comes from the author's own observation, not from the manufacturer, so treat it as a hint and not as
 a guarantee. Also look at the label on the back of the monitor and at the box (Enhanced is sold as "增强版"). If you are
 not sure, do **not** flash firmware: see [firmware/](firmware/README.md).
+
+## What if the monitor shows another input (for example a console)?
+
+While the monitor shows another input, it does not answer DDC/CI on the cable of this computer (a limit of the
+monitor, not of the app). Titan Control then shows a banner ("The monitor does not answer"), greys the settings out
+and checks the monitor from time to time (every 3 s at first, then every 30 s at most, one short read each time). It
+connects again by itself once you switch the monitor back to this computer; opening the window or the refresh button
+checks at once. The same happens when the app starts while the monitor shows the console.
+
+Switching the input **from** the PC to the other input works, but switching back does not: use the monitor's buttons
+(a custom button can be set to change the input). See also [docs/p275mv_plus.md](docs/p275mv_plus.md#not-available-over-ddc).
+
+## How do scenes work, and can a scene switch the input?
+
+A scene is a saved set of settings (*Scenes → Save the current settings as a scene…*). Applying it writes the
+settings in an order the monitor accepts: the picture mode first (it loads a profile), HDR off before the settings
+it locks and HDR on last, DCR off before the settings it excludes, Adaptive-Sync before DyDs. Use the pencil to rename
+a scene, change its input or delete it, and the save icon to replace its values with the current ones. The
+tray menu lists the scenes too.
+
+A scene can **switch the input as its last step** (for example to HDMI 1 for a console). Switching works only in one
+direction from the PC: afterwards the monitor does not answer DDC from this computer, so the way back needs the
+monitor's buttons (see the previous answer). Scenes that stay on the same input have no such limit.
+
+Not part of a scene: the hue/saturation axes and RGB gains, Output Range, PIP, and the OSD settings.
+
+## How do I fix or add a translation?
+
+The window texts are written in Polish in `src/ui/window.blp` and translated through English: `src/ui/translate.rs`
+maps Polish → English, and every other language has a file `src/lang/<code>.tsv` with one line per English text
+(`English<TAB>translation`). The translations other than English and Polish were made by a language model and have not
+been checked by native speakers, so mistakes are likely. To correct one, edit the line in the file of that language
+(`de`, `fr`, `ja`, `pt_BR`, `zh_TW`...) and send a pull request. A test checks that all languages have the same lines. A
+text without a line in a language simply stays in English. A new language needs a file, an entry in
+`src/i18n.rs` (`LANGUAGES` and `TABLES`) and a native name there; the OSD of the monitor offers the same 22 languages
+the app has.
+
+The layout direction (Arabic is right-to-left) and the language of GTK's own texts (such as the search field) are
+taken when the app starts, so after changing the language in Preferences restart the app to get them too.
 
 ## Which firmware do I have?
 

@@ -27,6 +27,12 @@ pub struct AppSettings {
     pub favorite_tray_controls: Vec<String>,
     pub tray_icon_style: TrayIconStyle,
     pub firmware_package: FirmwarePackage,
+    /// Backlights (names in `/sys/class/backlight`) that follow the brightness slider, e.g. a laptop's built-in display.
+    pub linked_backlights: Vec<String>,
+    /// Brightness follows the ambient light sensor of the laptop (see `ambient.rs`).
+    pub auto_brightness: bool,
+    /// Saved scenes (see `scenes.rs`).
+    pub scenes: Vec<crate::scenes::Scene>,
     /// Index of the app language (see `i18n::lang_from_index`); `None` = system language.
     pub language: Option<u32>,
     /// 0 = system, 1 = light, 2 = dark.
@@ -200,7 +206,7 @@ fn desktop_entry() -> String {
     let icon = resolve_desktop_icon();
 
     format!(
-        "[Desktop Entry]\nType=Application\nVersion=1.0\nName={}\nComment={}\nExec={}\nIcon={}\nTerminal=false\nCategories=Settings;Utility;\nStartupNotify=true\nStartupWMClass={}\nX-GNOME-Autostart-enabled=true\n",
+        "[Desktop Entry]\nType=Application\nVersion=1.0\nName={}\nComment={}\nExec={} --autostart\nIcon={}\nTerminal=false\nCategories=Settings;Utility;\nStartupNotify=true\nStartupWMClass={}\nX-GNOME-Autostart-enabled=true\n",
         APP_DISPLAY_NAME, APP_DISPLAY_NAME, exec, icon, APP_ID,
     )
 }

@@ -426,8 +426,16 @@ FD E0 E1 E2 F0 F3 F7 FE FF)`, `mccs_ver(2.1)`. Manufacturer codes (via `99`) are
   - The sensor switch itself is not reported (`02`/`52` show only the brightness change it causes).
   - `13` (MCCS backlight, `0064/64xx`) changes its low byte independently of the light, so it is not a sensor reading.
   - None of the Enhanced firmware versions mention sensor control over DDC.
+- **Control from another input.** While the monitor shows another input (tested: HDMI 1 from a console, PC on USB-C
+  or DP), it does not answer DDC on the PC's cable: reads return NULL or garbage and the PC still sees the connector
+  as `connected`. Switching **to** another input from the PC works (e.g. `57 = 4` for HDMI 1), but writes to switch **back** (`57 = 3`, plain
+  `60 = 0x10`) have no effect, so the way back needs the monitor's buttons. This is a common limit of DDC/CI:
+  only the active input is served. Titan Control keeps running in that state and checks for the monitor again.
 - **Brightness mode** (Normal / Highlight): code unknown. `BA = 1` (see [Power and actions](#power-and-actions)) is
   the only candidate. Plain `55` is not it (it returns leftovers like `FA`).
+- **AI Dual Mode** (OSD → Gaming; 4K 160 Hz ↔ FHD 320 Hz): no register found yet. With it off the monitor offers FHD only
+  up to 120 Hz; with it on the mode list gains the FHD 320 Hz modes (reviews: it cannot be set from the companion
+  app). To find the register, read `02` and `52` (last OSD change) right after switching it in the OSD.
 - **Screen mode** (Wide, 2K, FHD, 3K, 3K Wide; changes the resolution and physical picture size): no register found.
   Only the signal codes `69/AC/AE` and the mode list offered to the computer change.
 - **DyDs/ULL Pulse, DyDs/LD Pulse, 3D mode, scene follow, shortcuts** from VMW 1.0.2.8: not in this firmware.

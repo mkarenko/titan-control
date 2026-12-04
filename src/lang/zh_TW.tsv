@@ -1,0 +1,251 @@
+# 繁體中文: translations of the English texts (machine-translated, corrections welcome). Format: English<TAB>translation
+6-axis color	6 軸色彩
+A set of monitor settings under one name, e.g. work, gaming, movie. Apply a scene here or from the tray menu; it can also switch the input (last: switching back from another input is only possible with the monitor's buttons)	以一個名稱儲存的一組螢幕設定，例如辦公、遊戲、電影。可在此處或系統匣選單中套用情境；情境也可以切換輸入（最後執行：從其他輸入切換回來只能使用螢幕上的按鍵）
+About	關於
+Active mode	目前模式
+Adaptive-Sync	Adaptive-Sync
+All monitor settings return to their factory values.	螢幕的所有設定將還原為出廠值。
+App language	應用程式語言
+Appearance	外觀
+Apply automatically at (HH:MM, empty = manual only)	在指定時間自動套用（HH:MM，留空 = 僅手動）
+Apply the scene	套用情境
+Arabic	阿拉伯文
+Aspect ratio	長寬比
+Audio	音訊
+Audio source	音訊來源
+Backlight	背光
+Basic	基本
+Blue	藍色
+Blue (B)	藍色 (B)
+Bottom left	左下
+Bottom right	右下
+Break reminder	休息提醒
+Brightness	亮度
+Brightness and contrast return to their factory values (90 / 50).	亮度和對比度將還原為出廠值（90 / 50）。
+CR Enhance	CR Enhance
+Cancel	取消
+Center	置中
+Chinese (simplified)	中文（簡體）
+Chinese (traditional)	中文（繁體）
+Color	色彩
+Color Enhance	Color Enhance
+Color temperature	色溫
+Colorful (Breathe and Plain Water only)	多彩（僅限 Breathe 和 Plain Water）
+Colorful Water effect only	僅限 Colorful Water 效果
+Connecting to the monitor…	正在連線到螢幕…
+Contrast	對比度
+Crosshair	準星
+Custom	自訂
+Cyan	青色
+Cyan (C)	青色 (C)
+DCR	DCR
+Dark	深色
+Default	預設
+Delete	刪除
+Detecting monitors...	正在偵測螢幕...
+Display mode	顯示模式
+Display time (s)	顯示時間（秒）
+Dutch	荷蘭文
+DyDs	DyDs
+Dynamic OD	Dynamic OD
+Dynamic contrast	動態對比度
+Edit the scene	編輯情境
+Editable only for User 1–3	僅使用者 1–3 可編輯
+Effect	效果
+Effects	效果
+English	英文
+Every action asks for confirmation	每個動作都會要求確認
+Eyeshield Reminder. Over DDC it can only be turned on (every 30 min) or off; set another interval in the OSD	Eyeshield 提醒。透過 DDC 只能開啟（每 30 分鐘）或關閉；其他間隔請在 OSD 中設定
+FPS/Hz counter	FPS/Hz 計數器
+Favorites key	我的最愛按鍵
+Finnish	芬蘭文
+French	法文
+Front	前
+Front / rear colors	前 / 後顏色
+Full	完整
+Game time	遊戲時間
+Gamma	Gamma
+General	一般
+German	德文
+Greek	希臘文
+Green	綠色
+Green (G)	綠色 (G)
+HDR	HDR
+Halo Control	Halo Control
+Hawkeye Vision	Hawkeye Vision
+Hide	隱藏
+Highest	最高
+Hold the key to show stars next to settings and add them to the tray menu (up to 5)	按住該按鍵可在設定旁顯示星號，並將其加入系統匣選單（最多 5 個）
+Horizontal position	水平位置
+How the monitor scales the input signal. 21:9 needs a wide screen mode (e.g. 3K Wide), which the monitor does not accept over DDC	螢幕如何縮放輸入訊號。21:9 需要寬螢幕模式（例如 3K Wide），而螢幕不接受透過 DDC 設定該模式
+Hue	色相
+Information	資訊
+Input source	輸入來源
+Inputs and audio	輸入與音訊
+Installed firmware package	已安裝的韌體套件
+Italian	義大利文
+Japanese	日文
+Korean	韓文
+LED backlight	LED 背光
+LED brightness	LED 亮度
+LED lighting	LED 燈效
+Language	語言
+Large	大
+Level	等級
+Light	淺色
+Lighting	燈效
+Limited	有限
+Loading cached settings...	正在載入已儲存的設定...
+Local dimming	局部調光
+Locks buttons 2 and 3 (Custom 1 / Custom 2)	鎖定按鍵 2 和 3（Custom 1 / Custom 2）
+Locks the menu buttons on the monitor	鎖定螢幕上的選單按鍵
+Low Blue Light	Low Blue Light
+Magenta	洋紅
+Magenta (M)	洋紅 (M)
+Magnifier	放大鏡
+Main menu	主選單
+Medium	中
+Mode	模式
+Mode settings	模式設定
+Monitor	螢幕
+Monitor picture	螢幕畫面
+Mute	靜音
+Name	名稱
+Name, input, delete	名稱、輸入、刪除
+New scene	新增情境
+Night Vision	Night Vision
+No change	不變更
+No saved scenes	沒有已儲存的情境
+Not available while Adaptive-Sync is on	Adaptive-Sync 開啟時無法使用
+OSD lock	OSD 鎖定
+OSD menu	OSD 選單
+Off	關
+On KDE Plasma (Wayland) it also turns HDR on and off in the system. With firmware 2025-09-20, while HDR is on in both the monitor and the system, these are locked: picture mode, brightness, contrast, DCR, Low Blue Light, Color Enhance, CR Enhance, Shadow Balance, Night Vision, DyDs, turning local dimming off, RGB range and the magnifier	在 KDE Plasma（Wayland）上，它也會開啟和關閉系統中的 HDR。使用韌體 2025-09-20 時，只要螢幕和系統中的 HDR 都已開啟，以下項目將被鎖定：畫面模式、亮度、對比度、DCR、Low Blue Light、Color Enhance、CR Enhance、Shadow Balance、Night Vision、DyDs、關閉局部調光、RGB 範圍和放大鏡
+Only the monitor's power button turns it on again.	只有螢幕的電源按鈕才能再次將其開啟。
+Only with local dimming on	僅在局部調光開啟時
+Options	選項
+Overlays	疊加層
+Overview	總覽
+PIP (picture in picture)	PIP（子母畫面）
+PIP mode only	僅限 PIP 模式
+Performance	效能
+Picture in picture	子母畫面
+Picture mode	畫面模式
+Polish	波蘭文
+Portuguese	葡萄牙文
+Portuguese (Brazil)	葡萄牙文（巴西）
+Position	位置
+Position and transparency	位置與透明度
+Power	電源
+Power LED	電源 LED
+Power saving	節能
+Preferences	偏好設定
+Purple	紫色
+Quit	結束
+RGB	RGB
+RGB range (Output Range)	RGB 範圍 (Output Range)
+Read the monitor info and settings again	重新讀取螢幕資訊和設定
+Reading the picture profile...	正在讀取畫面設定檔...
+Rear	後
+Red	紅色
+Red (R)	紅色 (R)
+Refresh rate	更新率
+Report a bug	回報錯誤
+Reset	重設
+Reset PIP settings	重設 PIP 設定
+Reset brightness and contrast	重設亮度和對比度
+Reset brightness and contrast?	要重設亮度和對比度嗎？
+Reset colors	重設顏色
+Reset colors?	要重設顏色嗎？
+Resolution	解析度
+Restore	還原
+Restore factory settings	還原原廠設定
+Restore factory settings?	要還原原廠設定嗎？
+Russian	俄文
+Saturation	飽和度
+Save	儲存
+Save the current settings as a scene…	將目前設定儲存為情境…
+Save the monitor's current settings in this scene	將螢幕的目前設定儲存到此情境
+Saved scenes	已儲存的情境
+Scaling	縮放
+Scene	情境
+Scenes	情境
+Screen size (DualMode)	螢幕尺寸 (DualMode)
+Searching for monitor...	正在搜尋螢幕...
+Searching for monitors...	正在搜尋螢幕...
+Secondary source	次要來源
+Shadow Balance	Shadow Balance
+Shape	形狀
+Sharpness	銳利度
+Shortcut button lock	快速鍵按鈕鎖定
+Show	顯示
+Show the log file	顯示記錄檔
+Signal	訊號
+Size	大小
+Sliders	滑桿
+Small	小
+Soft	柔和
+Sound while PIP/PBP is on; only connected inputs are available	PIP/PBP 開啟時的聲音；僅可使用已連接的輸入
+Spanish	西班牙文
+Star – color only · Colorful Pearls – no settings	Star – 僅顏色 · Colorful Pearls – 無設定
+Start minimized	最小化啟動
+Start with the system	隨系統啟動
+Startup	啟動
+Stopwatch	碼表
+Strength	強度
+Super Res	Super Res
+Swap pictures	交換畫面
+Switch the input at the end	最後切換輸入
+System	系統
+Thai	泰文
+The colors return to their factory values (color temperature: Warm).	顏色將還原為出廠值（色溫：Warm）。
+The monitor does not answer (is it showing another input?). Switch it to this computer and the app connects by itself	螢幕沒有回應（是否正在顯示其他輸入？）。請將它切換到這台電腦，應用程式會自動連線
+The monitor does not report the package, choose it yourself. With the 2025-09-20 package DyDs works together with Adaptive-Sync	螢幕不會回報韌體套件，請自行選擇。使用 2025-09-20 套件時，DyDs 可與 Adaptive-Sync 一起使用
+The monitor's USB ports charge while it sleeps	螢幕的 USB 連接埠在休眠時也會充電
+Theme	主題
+Theme colors	主題顏色
+Time (min)	時間（分鐘）
+Toggles	開關
+Top left	左上
+Top right	右上
+Transparency	透明度
+Tray	系統匣
+Tray icon	系統匣圖示
+Turkish	土耳其文
+Turn off	關閉
+Turn the monitor off	關閉螢幕
+Turn the monitor off?	要關閉螢幕嗎？
+USB hub	USB 集線器
+USB power in sleep	休眠時的 USB 供電
+Ukrainian	烏克蘭文
+Usage time	使用時間
+Vertical position	垂直位置
+Vietnamese	越南文
+Volume	音量
+Waiting for the monitor...	正在等待螢幕...
+Website	網站
+Which upstream port serves the monitor's USB ports	哪個上行連接埠為螢幕的 USB 連接埠供電
+While Color Enhance is on it sets the saturation itself: the sliders show the values for its level and are locked	Color Enhance 開啟時，它會自行設定飽和度：滑桿顯示其等級對應的值並被鎖定
+White	白色
+Wide screen	寬螢幕
+With PIP/PBP on, the monitor disables DCR, HDR, Adaptive-Sync, DyDs, gaming overlays and more	PIP/PBP 開啟時，螢幕會停用 DCR、HDR、Adaptive-Sync、DyDs、遊戲疊加層等
+Yellow	黃色
+Yellow (Y)	黃色 (Y)
+Zoom	縮放
+settings	項設定
+Auto	自動
+Low	低
+High	高
+Normal	正常
+Warm	暖色
+Natural	自然
+Cold	冷色
+Standard	標準
+Light sensor	光線感測器
+Switch of the light sensor (code DA through 99, as in the manufacturer's tool). Not tried on a real monitor: the P275MV PLUS does not support it	光線感測器開關（代碼 DA，經由 99，與廠商工具相同）。未在真實螢幕上試過：P275MV PLUS 不支援
+Linked displays	連結的顯示器
+The brightness slider also controls the selected displays	亮度滑桿同時控制所選顯示器
+Built-in display	內建顯示器
+Automatic brightness	自動亮度
+From the laptop's light sensor	依據筆記型電腦的光線感測器
+The brightness of the monitor and of the linked displays follows the light in the room. A change made with the slider lasts until the light changes again	顯示器與連結顯示器的亮度會隨房間光線變化。以滑桿手動調整的效果會維持到光線再次改變

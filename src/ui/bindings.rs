@@ -201,6 +201,16 @@ impl Bindings {
         self.state.borrow().clone()
     }
 
+    /// Shows values that are being sent by someone else (a scene) and keeps monitor reads from overwriting them for a
+    /// moment.
+    pub fn show_local(&self, values: &HashMap<u8, u16>) {
+        let now = Instant::now();
+        for code in values.keys() {
+            self.local.borrow_mut().insert(*code, now);
+        }
+        self.apply(values, false);
+    }
+
     /// Called after every change of the state (user or monitor), e.g. to update dependencies between controls.
     pub fn on_change(&self, listener: impl Fn() + 'static) {
         self.listeners.borrow_mut().push(Rc::new(listener));

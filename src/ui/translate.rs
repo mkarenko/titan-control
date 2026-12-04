@@ -43,6 +43,34 @@ const PL_EN: &[(&str, &str)] = &[
     ("Kolor 6-osiowy", "6-axis color"),
     ("Temperatura barwowa", "Color temperature"),
     ("Efekty", "Effects"),
+    ("Czujnik światła", "Light sensor"),
+    ("Przełącznik czujnika światła (kod DA przez 99, jak w programie producenta). Niesprawdzony na prawdziwym monitorze: model P275MV PLUS go nie obsługuje", "Switch of the light sensor (code DA through 99, as in the manufacturer's tool). Not tried on a real monitor: the P275MV PLUS does not support it"),
+    ("Połączone ekrany", "Linked displays"),
+    ("Suwak jasności steruje też zaznaczonymi ekranami", "The brightness slider also controls the selected displays"),
+    ("Wbudowany ekran", "Built-in display"),
+    ("Jasność automatyczna", "Automatic brightness"),
+    ("Według czujnika światła laptopa", "From the laptop's light sensor"),
+    ("Jasność monitora i połączonych ekranów dopasowuje się do oświetlenia pokoju. Ręczna zmiana suwakiem działa do następnej zmiany oświetlenia", "The brightness of the monitor and of the linked displays follows the light in the room. A change made with the slider lasts until the light changes again"),
+    ("Sceny", "Scenes"),
+    ("Zapisane sceny", "Saved scenes"),
+    ("Zapisz bieżące ustawienia jako scenę…", "Save the current settings as a scene…"),
+    ("Zestaw ustawień monitora pod jedną nazwą, np. praca, gaming, film. Scenę można zastosować tutaj, z menu w zasobniku, a także przełączyć nią wejście (na końcu: powrót z innego wejścia jest możliwy tylko przyciskami monitora)", "A set of monitor settings under one name, e.g. work, gaming, movie. Apply a scene here or from the tray menu; it can also switch the input (last: switching back from another input is only possible with the monitor's buttons)"),
+    ("Brak zapisanych scen", "No saved scenes"),
+    ("Zastosuj automatycznie o godzinie (GG:MM, puste = tylko ręcznie)", "Apply automatically at (HH:MM, empty = manual only)"),
+    ("ustawień", "settings"),
+    ("Zastosuj scenę", "Apply the scene"),
+    ("Zapisz w tej scenie bieżące ustawienia monitora", "Save the monitor's current settings in this scene"),
+    ("Nazwa, wejście, usuwanie", "Name, input, delete"),
+    ("Nazwa", "Name"),
+    ("Przełącz wejście na końcu", "Switch the input at the end"),
+    ("Bez zmiany", "No change"),
+    ("Edytuj scenę", "Edit the scene"),
+    ("Nowa scena", "New scene"),
+    ("Anuluj", "Cancel"),
+    ("Usuń", "Delete"),
+    ("Zapisz", "Save"),
+    ("Scena", "Scene"),
+    ("Monitor nie odpowiada (pokazuje inne wejście?). Przełącz go na ten komputer, aplikacja połączy się sama", "The monitor does not answer (is it showing another input?). Switch it to this computer and the app connects by itself"),
     ("W KDE Plasma (Wayland) włącza i wyłącza też HDR w systemie. Z firmware 2025-09-20 przy HDR włączonym w monitorze i w systemie zablokowane są: tryb obrazu, jasność, kontrast, DCR, Low Blue Light, Color Enhance, CR Enhance, Shadow Balance, Night Vision, DyDs, wyłączenie lokalnego przyciemniania, zakres RGB i lupa", "On KDE Plasma (Wayland) it also turns HDR on and off in the system. With firmware 2025-09-20, while HDR is on in both the monitor and the system, these are locked: picture mode, brightness, contrast, DCR, Low Blue Light, Color Enhance, CR Enhance, Shadow Balance, Night Vision, DyDs, turning local dimming off, RGB range and the magnifier"),
     ("Niedostępna przy włączonym Adaptive-Sync", "Not available while Adaptive-Sync is on"),
     ("Eyeshield Reminder. Przez DDC można je tylko włączyć (co 30 min) lub wyłączyć; inny odstęp ustawisz w OSD", "Eyeshield Reminder. Over DDC it can only be turned on (every 30 min) or off; set another interval in the OSD"),
@@ -209,7 +237,11 @@ fn english(source: &str) -> Option<&'static str> {
 pub fn tr_pl(lang: &AppLang, source: &str) -> String {
     match lang {
         AppLang::PL => source.to_string(),
-        _ => english(source).map(str::to_string).unwrap_or_else(|| source.to_string()),
+        AppLang::EN => english(source).map(str::to_string).unwrap_or_else(|| source.to_string()),
+        _ => {
+            let english = english(source).unwrap_or(source);
+            crate::i18n::other(*lang, english).unwrap_or(english).to_string()
+        }
     }
 }
 
@@ -255,7 +287,7 @@ impl Translator {
             return;
         }
         let Some(value) = object.property::<Option<String>>(name) else { return };
-        if english(&value).is_some() {
+        if english(&value).is_some() || crate::i18n::is_english_text(&value) {
             self.entries.push(Entry {
                 target: Target::Property(object.clone(), name),
                 last: RefCell::new(value.clone()),
@@ -266,9 +298,17 @@ impl Translator {
 
     fn list(&mut self, owner: &glib::Object, model: Option<gio::ListModel>) {
         let Some(list) = model.and_downcast::<gtk4::StringList>() else { return };
+        // The language list is rebuilt by the app itself (its 22 names are not translated, only "System").
+        if owner
+            .downcast_ref::<gtk4::Buildable>()
+            .and_then(|buildable| buildable.buildable_id())
+            .is_some_and(|id| matches!(id.as_str(), "pref_language"))
+        {
+            return;
+        }
         for position in 0..list.n_items() {
             let Some(value) = list.string(position).map(|value| value.to_string()) else { continue };
-            if english(&value).is_some() {
+            if english(&value).is_some() || crate::i18n::is_english_text(&value) {
                 self.entries.push(Entry {
                     target: Target::ListItem { list: list.clone(), position, owner: owner.clone() },
                     last: RefCell::new(value.clone()),
@@ -295,6 +335,9 @@ impl Translator {
         if widget.is::<adw::PreferencesGroup>() {
             self.property(object, "title");
             self.property(object, "description");
+        }
+        if widget.is::<adw::Banner>() {
+            self.property(object, "title");
         }
         if widget.is::<adw::PreferencesPage>()
             || widget.is::<adw::NavigationPage>()

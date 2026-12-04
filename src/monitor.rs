@@ -33,6 +33,8 @@ pub const VCP_SHARPNESS: u8 = 0x87;
 pub const VCP_OSD_LANG: u8 = 0xCC;
 /// MCCS power mode (plain): 1 on, 3 turns the USB hub off, 5 turns the whole monitor off (2 and 4 untested).
 pub const VCP_DPMS: u8 = 0xD6;
+/// Light sensor on/off in the manufacturer's tool (manufacturer register, 1/0). The P275MV PLUS does not implement it.
+pub const VCP_LIGHT_SENSOR: u8 = 0xDA;
 /// MCCS Input Source (plain register of 0x60): 0x0F DP-1, 0x10 DP-2, 0x11 HDMI-1, 0x12 HDMI-2.
 pub const VCP_INPUT_SOURCE: u8 = 0x60;
 pub const VCP_MODE: u8 = 0x22;
@@ -617,6 +619,25 @@ impl MsiDdc {
         false
     }
 
+    /// Cheap check whether the monitor answers (used while it shows another input): a few plain version reads,
+    /// two valid replies in a row. Takes well under a second when it does not answer, unlike [`settle_ddc`].
+    pub fn quick_probe(&mut self) -> bool {
+        let mut good = 0;
+        for _ in 0..4 {
+            match self.get_vcp_frame(VCP_VERSION) {
+                Ok(_) => {
+                    good += 1;
+                    if good == 2 {
+                        self.needs_settle = false;
+                        return true;
+                    }
+                }
+                Err(_) => good = 0,
+            }
+        }
+        false
+    }
+
     /// Reads the active profile. A Custom profile comes with its table, returned only after
     /// `TABLE_CONFIRMATIONS` identical reads. The profile is the one the monitor reports in the GET 0x22 reply
     /// of the table sequence.
@@ -799,6 +820,10 @@ pub enum WorkerCmd {
     RefreshAll,
     /// Firmware 2025-09-20 keeps Adaptive-Sync on in DyDs profiles; older firmware needs it off first.
     DydsWithAdaptiveSync(bool),
+    /// Read these settings from the monitor (they are not part of the regular startup reads).
+    ReadCodes(Vec<u8>),
+    /// A scene: the writes in the order they must be sent, then (optionally) the input switch, last of all.
+    ApplyScene { writes: Vec<(u8, u16)>, input: Option<u16> },
 }
 
 pub enum UiCmd {
@@ -813,13 +838,18 @@ pub enum UiCmd {
     /// Monitor info read again (refresh button); `None` = not answered this time.
     InfoRefreshed { hz: Option<u16>, usage_mins: Option<u16> },
     Progress(String),
-    Error(String),
+    /// The monitor answers (`true`) or does not answer DDC (`false`), e.g. it shows another input.
+    Connection(bool),
 }
 
 fn worker_cmd_code(cmd: &WorkerCmd) -> Option<u8> {
     match cmd {
         WorkerCmd::Set(code, _) => Some(*code),
-        WorkerCmd::ReadUsageTime | WorkerCmd::RefreshAll | WorkerCmd::DydsWithAdaptiveSync(_) => None,
+        WorkerCmd::ReadUsageTime
+        | WorkerCmd::RefreshAll
+        | WorkerCmd::DydsWithAdaptiveSync(_)
+        | WorkerCmd::ReadCodes(_)
+        | WorkerCmd::ApplyScene { .. } => None,
     }
 }
 
@@ -1868,91 +1898,140 @@ fn try_connect(
     Some((ddc, info, table_read))
 }
 
+/// A monitor recognised by its EDID whose DDC does not answer yet (it may show another input): (i2c path, name).
+type Candidate = (String, String);
+
 pub fn start_worker(worker_rx: mpsc::Receiver<WorkerCmd>, ui_tx: async_channel::Sender<UiCmd>) {
     thread::spawn(move || {
-        let mut found = None;
-        let mut current_monitor_name = None;
+        let mut candidate: Option<Candidate> = None;
+        let mut step = 0usize;
+        let mut waiting = false;
+        let mut dyds_with_vrr = None;
 
-        let _ = ui_tx.send_blocking(UiCmd::Progress("Detecting monitors...".into()));
-        let drm_monitors = get_drm_monitors();
-        let cached_monitor_name = load_last_monitor_name();
-        let cached_i2c_path = load_last_i2c_path();
-        let target_name = drm_monitors
-            .iter()
-            .find(|n| {
-                cached_monitor_name
-                    .as_ref()
-                    .map(|cached| n.name == *cached)
-                    .unwrap_or(false)
-            })
-            .or_else(|| drm_monitors.iter().find(|n| n.name.contains("P275MV")))
-            .map(|n| n.name.clone());
-        if let Some(ref name) = target_name {
-            log!("[DRM] Target monitor: {}", name);
-        }
-
-        if let Some(ref cached_path) = cached_i2c_path
-            && Path::new(cached_path).exists()
-        {
-            let cached_name = target_name
-                .clone()
-                .or_else(|| get_edid_name_retry(cached_path, 1));
-            if let Some(name) = cached_name {
-                let drm_info = drm_monitors.iter().find(|monitor| monitor.name == name);
-                if let Some((ddc, info, table_read)) = try_connect(cached_path, &name, drm_info, &ui_tx) {
-                    let _ = ui_tx.send_blocking(UiCmd::MonitorFound(info));
-                    current_monitor_name = Some(name);
-                    found = Some((ddc, table_read));
+        // The monitor may show another input when the app starts (e.g. the Xbox): keep looking, gently.
+        let (ddc, monitor_name, table_read) = loop {
+            if let Some(found) = find_monitor(&ui_tx, &mut candidate, waiting) {
+                break found;
+            }
+            if !waiting {
+                waiting = true;
+                log!("[DDC] no answer from the monitor: waiting for it (another input?)");
+                let _ = ui_tx.send_blocking(UiCmd::Progress("Waiting for the monitor...".into()));
+                let _ = ui_tx.send_blocking(UiCmd::Connection(false));
+            }
+            // Without a recognised monitor a full bus scan is needed, so it is done rarely.
+            let wait = if candidate.is_some() { PROBE_STEPS[step.min(PROBE_STEPS.len() - 1)] } else { Duration::from_secs(60) };
+            step += 1;
+            let deadline = Instant::now() + wait;
+            loop {
+                match worker_rx.recv_timeout(deadline.saturating_duration_since(Instant::now())) {
+                    // The refresh button (or showing the window) means "look now".
+                    Ok(WorkerCmd::RefreshAll) => {
+                        step = 0;
+                        break;
+                    }
+                    Ok(WorkerCmd::DydsWithAdaptiveSync(allowed)) => dyds_with_vrr = Some(allowed),
+                    Ok(_) => {}
+                    Err(mpsc::RecvTimeoutError::Timeout) => break,
+                    Err(mpsc::RecvTimeoutError::Disconnected) => return,
                 }
             }
-        }
-
-        let _ = ui_tx.send_blocking(UiCmd::Progress("Searching for monitors...".into()));
-        for i in 0..32 {
-            if found.is_some() {
-                break;
-            }
-            let p = format!("/dev/i2c-{}", i);
-            if !Path::new(&p).exists() {
-                continue;
-            }
-            if cached_i2c_path.as_deref() == Some(p.as_str()) {
-                continue;
-            }
-
-            let retries = if target_name.is_some() { 3 } else { 1 };
-            let name = match get_edid_name_retry(&p, retries) {
-                Some(n) => n,
-                _none => continue,
-            };
-            log!("[I2C] {} EDID: {}", p, name);
-
-            if let Some(ref target) = target_name
-                && !name.contains("P275MV")
-                && target.contains("P275MV")
-            {
-                log!("[I2C] {} skipping (not target)", p);
-                continue;
-            }
-
-            let drm_info = drm_monitors.iter().find(|monitor| monitor.name == name);
-            if let Some((ddc, info, table_read)) = try_connect(&p, &name, drm_info, &ui_tx) {
-                let _ = ui_tx.send_blocking(UiCmd::MonitorFound(info));
-                current_monitor_name = Some(name.clone());
-                found = Some((ddc, table_read));
-                break;
-            }
-        }
-
-        let Some((ddc, table_read)) = found else {
-            log!("[DDC] No compatible monitor found");
-            let _ = ui_tx.send_blocking(UiCmd::Error("Monitor not found".into()));
-            return;
         };
 
-        let monitor_name = current_monitor_name.unwrap_or_else(|| "default".into());
-        Worker::new(ddc, monitor_name, ui_tx, table_read).run(&worker_rx);
+        let mut worker = Worker::new(ddc, monitor_name, ui_tx, table_read);
+        if let Some(allowed) = dyds_with_vrr {
+            worker.dyds_with_adaptive_sync = allowed;
+        }
+        worker.run(&worker_rx);
     });
+}
+
+/// Looks for the monitor and connects to it; `None` when it is not found or does not answer DDC. A monitor that
+/// was recognised but did not answer is remembered in `candidate`, so later attempts only check that one bus.
+fn find_monitor(
+    ui_tx: &async_channel::Sender<UiCmd>,
+    candidate: &mut Option<Candidate>,
+    quiet: bool,
+) -> Option<(MsiDdc, String, bool)> {
+    let progress = |message: &str| {
+        if !quiet {
+            let _ = ui_tx.send_blocking(UiCmd::Progress(message.into()));
+        }
+    };
+    progress("Detecting monitors...");
+    let drm_monitors = get_drm_monitors();
+
+    // Later attempts: one cheap check of the bus where the monitor was recognised.
+    if let Some((path, name)) = candidate.clone() {
+        let answers = MsiDdc::open(&path).map(|mut ddc| ddc.quick_probe()).unwrap_or(false);
+        if !answers {
+            return None;
+        }
+        let drm_info = drm_monitors.iter().find(|monitor| monitor.name == name);
+        let connected = try_connect(&path, &name, drm_info, ui_tx);
+        if connected.is_some() {
+            *candidate = None;
+        }
+        return connected.map(|(ddc, info, table_read)| {
+            let _ = ui_tx.send_blocking(UiCmd::MonitorFound(info));
+            (ddc, name, table_read)
+        });
+    }
+
+    let cached_monitor_name = load_last_monitor_name();
+    let cached_i2c_path = load_last_i2c_path();
+    let target_name = drm_monitors
+        .iter()
+        .find(|n| cached_monitor_name.as_ref().map(|cached| n.name == *cached).unwrap_or(false))
+        .or_else(|| drm_monitors.iter().find(|n| n.name.contains("P275MV")))
+        .map(|n| n.name.clone());
+    if let Some(ref name) = target_name {
+        log!("[DRM] Target monitor: {}", name);
+    }
+
+    if let Some(ref cached_path) = cached_i2c_path
+        && Path::new(cached_path).exists()
+    {
+        let cached_name = target_name.clone().or_else(|| get_edid_name_retry(cached_path, 1));
+        if let Some(name) = cached_name {
+            let drm_info = drm_monitors.iter().find(|monitor| monitor.name == name);
+            if let Some((ddc, info, table_read)) = try_connect(cached_path, &name, drm_info, ui_tx) {
+                let _ = ui_tx.send_blocking(UiCmd::MonitorFound(info));
+                return Some((ddc, name, table_read));
+            }
+            *candidate = Some((cached_path.clone(), name));
+        }
+    }
+
+    progress("Searching for monitors...");
+    for i in 0..32 {
+        let p = format!("/dev/i2c-{}", i);
+        if !Path::new(&p).exists() || cached_i2c_path.as_deref() == Some(p.as_str()) {
+            continue;
+        }
+
+        let retries = if target_name.is_some() { 3 } else { 1 };
+        let Some(name) = get_edid_name_retry(&p, retries) else { continue };
+        log!("[I2C] {} EDID: {}", p, name);
+
+        if let Some(ref target) = target_name
+            && !name.contains("P275MV")
+            && target.contains("P275MV")
+        {
+            log!("[I2C] {} skipping (not target)", p);
+            continue;
+        }
+
+        let drm_info = drm_monitors.iter().find(|monitor| monitor.name == name);
+        if let Some((ddc, info, table_read)) = try_connect(&p, &name, drm_info, ui_tx) {
+            let _ = ui_tx.send_blocking(UiCmd::MonitorFound(info));
+            return Some((ddc, name, table_read));
+        }
+        if candidate.is_none() {
+            *candidate = Some((p, name));
+        }
+    }
+    None
 }
 
 /// Settings that are read from the monitor after connecting. Picture settings of a Custom profile come from the
@@ -2002,6 +2081,20 @@ const GLOBAL_SETTING_KEYS: &[u8] = &[
     VCP_QUICK_BOOT, VCP_POWER_SAVING,
 ];
 
+/// Waits between checks while the monitor does not answer (the last one repeats).
+const PROBE_STEPS: [Duration; 5] = [
+    Duration::from_secs(3),
+    Duration::from_secs(5),
+    Duration::from_secs(10),
+    Duration::from_secs(20),
+    Duration::from_secs(30),
+];
+/// Pause after a profile switch inside a scene, before the profile's settings are written.
+const PROFILE_SWITCH_SETTLE: Duration = Duration::from_millis(1500);
+/// How long a scene waits before it switches the input (the read-backs of its other writes take a few seconds).
+const SCENE_INPUT_DELAY: Duration = Duration::from_secs(5);
+/// Failed OSD-flag reads in a row after which the monitor counts as gone.
+const POLL_FAILURES_BEFORE_OFFLINE: u8 = 3;
 /// Settings read per worker step, so user commands are not delayed by a long read.
 const READ_CHUNK: usize = 4;
 /// Interval of the OSD change check (`0x02` New control value).
@@ -2029,6 +2122,8 @@ enum Task {
     Read(Vec<u8>),
     /// Tells the UI that the profile settings queued before it have been read.
     ProfileLoaded,
+    /// A write that has to wait for the others (the input switch of a scene).
+    Write(u8, u16),
     /// Reads the profile table again until two reads agree and corrects the settings if the first read was wrong.
     ConfirmProfile,
 }
@@ -2049,6 +2144,11 @@ struct Worker {
     recent_writes: HashMap<u8, Instant>,
     /// DyDs profiles may be selected with Adaptive-Sync on (firmware 2025-09-20).
     dyds_with_adaptive_sync: bool,
+    /// The monitor does not answer (it shows another input): only cheap checks run until it does.
+    offline: bool,
+    poll_failures: u8,
+    probe_step: usize,
+    next_probe: Instant,
 }
 
 impl Worker {
@@ -2067,6 +2167,10 @@ impl Worker {
             last_poll: Instant::now(),
             recent_writes: HashMap::new(),
             dyds_with_adaptive_sync: false,
+            offline: false,
+            poll_failures: 0,
+            probe_step: 0,
+            next_probe: Instant::now(),
         };
         worker.queue_reads(&startup_read_keys(table_read), Instant::now());
         worker
@@ -2076,12 +2180,15 @@ impl Worker {
         loop {
             // Wait for a command until the next task is due (or the next OSD check when there is no task).
             let now = Instant::now();
-            let wake = self
-                .tasks
-                .iter()
-                .map(|scheduled| scheduled.due)
-                .min()
-                .unwrap_or(self.last_poll + OSD_POLL_INTERVAL);
+            let wake = if self.offline {
+                self.next_probe
+            } else {
+                self.tasks
+                    .iter()
+                    .map(|scheduled| scheduled.due)
+                    .min()
+                    .unwrap_or(self.last_poll + OSD_POLL_INTERVAL)
+            };
             let wait = wake.saturating_duration_since(now).max(Duration::from_millis(1));
             match worker_rx.recv_timeout(wait) {
                 Ok(first_cmd) => {
@@ -2093,7 +2200,9 @@ impl Worker {
                 }
                 Err(mpsc::RecvTimeoutError::Disconnected) => return,
                 Err(mpsc::RecvTimeoutError::Timeout) => {
-                    if let Some(task) = self.take_due_task() {
+                    if self.offline {
+                        self.probe_monitor();
+                    } else if let Some(task) = self.take_due_task() {
                         self.run_task(task);
                     } else if self.tasks.is_empty() && self.last_poll.elapsed() >= OSD_POLL_INTERVAL {
                         self.poll_osd_changes();
@@ -2112,6 +2221,22 @@ impl Worker {
     }
 
     fn handle_batch(&mut self, batch: Vec<WorkerCmd>) {
+        if self.offline {
+            // Nothing can be sent to a monitor that does not answer; a refresh request means "check now".
+            for cmd in batch {
+                match cmd {
+                    WorkerCmd::RefreshAll => {
+                        self.next_probe = Instant::now();
+                        self.probe_step = 0;
+                    }
+                    WorkerCmd::DydsWithAdaptiveSync(allowed) => self.dyds_with_adaptive_sync = allowed,
+                    WorkerCmd::Set(code, _) => log!("[DDC] write 0x{code:02X} dropped: the monitor does not answer"),
+                    WorkerCmd::ApplyScene { .. } => log!("[DDC] scene dropped: the monitor does not answer"),
+                    WorkerCmd::ReadUsageTime | WorkerCmd::ReadCodes(_) => {}
+                }
+            }
+            return;
+        }
         // The UI stays usable: commands are queued and a newer value of a setting replaces the older one.
         for cmd in collapse_worker_cmds(batch) {
             match cmd {
@@ -2136,10 +2261,34 @@ impl Worker {
                     self.queue_reads(GLOBAL_SETTING_KEYS, now);
                 }
                 WorkerCmd::DydsWithAdaptiveSync(allowed) => self.dyds_with_adaptive_sync = allowed,
+                WorkerCmd::ApplyScene { writes, input } => self.apply_scene(writes, input),
+                WorkerCmd::ReadCodes(codes) => self.queue_reads(&codes, Instant::now()),
             }
         }
         // Our own writes may raise the OSD change flag; check it only after the monitor is quiet again.
         self.last_poll = Instant::now();
+    }
+
+    /// Writes a scene. The profile switch needs a moment before the monitor takes the profile's settings; the input
+    /// switch waits until the read-backs of the other writes are done, because afterwards the monitor stops answering.
+    fn apply_scene(&mut self, writes: Vec<(u8, u16)>, input: Option<u16>) {
+        log!("[scene] applying {} settings{}", writes.len(), if input.is_some() { " and an input switch" } else { "" });
+        let mut mode_written = false;
+        for (code, value) in writes {
+            self.write(code, value);
+            if code == VCP_MODE {
+                mode_written = true;
+                thread::sleep(PROFILE_SWITCH_SETTLE);
+            }
+        }
+        if mode_written && !self.tasks.iter().any(|task| task.task == Task::RefreshProfile) {
+            // The profile change was refused: nothing will be read, unlock the profile controls.
+            let _ = self.ui_tx.send_blocking(UiCmd::ProfileLoaded);
+        }
+        if let Some(value) = input {
+            let due = Instant::now() + SCENE_INPUT_DELAY;
+            self.tasks.push_back(Scheduled { task: Task::Write(VCP_INPUT_SELECT, value), due });
+        }
     }
 
     /// Switches Adaptive-Sync off and confirms it (a prerequisite of `feature`); false = the feature write is cancelled.
@@ -2162,6 +2311,36 @@ impl Worker {
         }
     }
 
+    /// The monitor stopped answering (it was switched to another input, or turned off): stop everything but the
+    /// cheap checks that find out when it answers again.
+    fn go_offline(&mut self) {
+        log!("[DDC] the monitor does not answer: waiting for it (another input?)");
+        self.offline = true;
+        self.poll_failures = 0;
+        self.tasks.clear();
+        self.probe_step = 0;
+        self.next_probe = Instant::now() + PROBE_STEPS[0];
+        let _ = self.ui_tx.send_blocking(UiCmd::Connection(false));
+    }
+
+    /// One cheap check while offline; when the monitor answers again everything is read anew.
+    fn probe_monitor(&mut self) {
+        if !self.ddc.quick_probe() {
+            self.probe_step = (self.probe_step + 1).min(PROBE_STEPS.len() - 1);
+            self.next_probe = Instant::now() + PROBE_STEPS[self.probe_step];
+            return;
+        }
+        log!("[DDC] the monitor answers again");
+        self.offline = false;
+        self.poll_failures = 0;
+        self.last_poll = Instant::now();
+        let _ = self.ui_tx.send_blocking(UiCmd::Connection(true));
+        self.refresh_info();
+        let now = Instant::now();
+        self.tasks.push_front(Scheduled { task: Task::RefreshProfile, due: now });
+        self.queue_reads(GLOBAL_SETTING_KEYS, now);
+    }
+
     /// Reads the refresh rate and usage time again and sends them to the UI.
     fn refresh_info(&mut self) {
         let hz = read_vcp(&mut self.ddc, VCP_REFRESH_RATE).map(|v| v / 100);
@@ -2178,7 +2357,7 @@ impl Worker {
         self.tasks.retain(|scheduled| match scheduled.task {
             Task::Verify { code: pending, .. } => pending != code,
             Task::RefreshProfile | Task::ConfirmProfile => code != VCP_MODE,
-            Task::Read(_) | Task::ProfileLoaded => true,
+            Task::Read(_) | Task::ProfileLoaded | Task::Write(..) => true,
         });
 
         // DyDs profiles need Adaptive-Sync off on firmware older than 2025-09-20; this one is confirmed before the
@@ -2257,6 +2436,7 @@ impl Worker {
             Task::ProfileLoaded => {
                 let _ = self.ui_tx.send_blocking(UiCmd::ProfileLoaded);
             }
+            Task::Write(code, value) => self.write(code, value),
             Task::ConfirmProfile => {
                 if let Ok(ActiveProfile::Custom(table)) = self.ddc.read_active_profile(TABLE_CONFIRMATIONS) {
                     let mut settings = table.settings();
@@ -2385,8 +2565,13 @@ impl Worker {
     /// do not always appear in `0x52`; an unknown code triggers a full read.
     fn poll_osd_changes(&mut self) {
         let Ok(flag) = self.ddc.get_vcp(VCP_NEW_CONTROL_VALUE) else {
+            self.poll_failures += 1;
+            if self.poll_failures >= POLL_FAILURES_BEFORE_OFFLINE {
+                self.go_offline();
+            }
             return;
         };
+        self.poll_failures = 0;
         if flag != 2 {
             return;
         }

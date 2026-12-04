@@ -1,6 +1,11 @@
 #[macro_use]
 mod log;
 mod app_settings;
+mod ambient;
+mod backlight;
+mod models;
+mod scene_ui;
+mod scenes;
 mod i18n;
 mod monitor;
 mod tray;
@@ -25,20 +30,64 @@ fn main() {
     log::init();
     // GTK's own texts (search fields, empty lists) follow the language chosen in the app, not only the system one.
     if let Some(index) = app_settings::load().language {
-        let language = if i18n::lang_from_index(index) == AppLang::PL { "pl_PL:pl" } else { "en_US:en" };
+        let language = i18n::info(i18n::lang_from_index(index)).locale;
         // SAFETY: nothing else runs yet (no other threads exist before GTK starts).
         unsafe { std::env::set_var("LANGUAGE", language) };
     }
     glib::set_application_name(app_settings::APP_DISPLAY_NAME);
+    let app_id = app_settings::APP_ID;
     // The UI check must not activate a running instance (single-instance app over D-Bus).
-    let flags = if std::env::var_os("TITAN_CHECK_UI").is_some() {
-        gio::ApplicationFlags::NON_UNIQUE
-    } else {
-        gio::ApplicationFlags::empty()
-    };
-    let app = adw::Application::builder().application_id(app_settings::APP_ID).flags(flags).build();
-    app.connect_activate(build_application);
+    if std::env::var_os("TITAN_CHECK_UI").is_some() {
+        let app = adw::Application::builder().application_id(app_id).flags(gio::ApplicationFlags::NON_UNIQUE).build();
+        app.connect_activate(|app| build_application(app, false));
+        app.run();
+        return;
+    }
+    // One instance: a second start (from the application menu, a search field) reaches the running one as a command
+    // line and only brings its window forward. `--autostart` is what the session's autostart entry passes.
+    let app = adw::Application::builder()
+        .application_id(app_id)
+        .flags(gio::ApplicationFlags::HANDLES_COMMAND_LINE)
+        .build();
+    app.add_main_option(
+        "autostart",
+        glib::Char::from(0),
+        glib::OptionFlags::NONE,
+        glib::OptionArg::None,
+        "Started by the desktop session (honours \"Start minimized\")",
+        None,
+    );
+    app.connect_command_line(|app, command_line| {
+        let autostart = command_line.options_dict().contains("autostart");
+        let token = command_line.getenv("XDG_ACTIVATION_TOKEN").is_some();
+        log!("[app] start request: autostart {autostart}, activation token {token}, arguments {:?}", command_line.arguments());
+        if !show_running_window(app, autostart) {
+            build_application(app, autostart && app_settings::load().start_minimized);
+        }
+        0.into()
+    });
+    // A launcher can also ask the running instance over D-Bus (org.freedesktop.Application.Activate).
+    app.connect_activate(|app| {
+        log!("[app] activate request");
+        if !show_running_window(app, false) {
+            build_application(app, false);
+        }
+    });
     app.run();
+}
+
+/// A second start: when the app already runs, its window comes forward (the autostart entry changes nothing).
+/// `false` when there is no window yet, so the caller builds the application.
+fn show_running_window(app: &adw::Application, autostart: bool) -> bool {
+    let Some(window) = app.windows().into_iter().find(|window| window.is::<adw::ApplicationWindow>()) else {
+        return false;
+    };
+    if !autostart {
+        log!("[app] second start: showing the running window");
+        window.set_visible(true);
+        window.present();
+    }
+    true
 }
 
 /// Settings that belong to the picture profile table: they can only be changed in a Custom profile.
@@ -75,6 +124,8 @@ const PROFILE_LOCKED: &[u8] = &[
 /// Monitor HDR is mirrored to the system HDR once the value has been stable this long (startup reads and profile
 /// changes can pass through other values first).
 const HDR_SYNC_DELAY: Duration = Duration::from_millis(600);
+/// How often the system HDR is checked for changes made outside the app.
+const SYSTEM_HDR_POLL: Duration = Duration::from_secs(4);
 
 /// Position of 21:9 in the `ratio` combo.
 const RATIO_21_9_INDEX: u32 = 3;
@@ -88,6 +139,7 @@ const OSD_LANGUAGE_VALUES: [u16; 22] = [
 /// Rows whose explanation is shown behind an info button instead of a subtitle.
 const INFO_ROWS: &[&str] = &[
     "row_hdr",
+    "light_sensor",
     "magnifier",
     "eyeshield",
     "dcr",
@@ -154,6 +206,7 @@ const SHORTCUTS: &[(&str, &str, Shortcut)] = &[
     ("dyds", "row_dyds", Shortcut::Choice(monitor::VCP_DYDS)),
     ("night_vision", "row_night_vision", Shortcut::Choice(monitor::VCP_NIGHT_VISION)),
     ("screen_size", "row_screen_size", Shortcut::Choice(monitor::VCP_SCREEN_SIZE)),
+    ("input_source", "input_select", Shortcut::Choice(monitor::VCP_INPUT_SELECT)),
     ("fps_counter", "fps_counter", Shortcut::Toggle(monitor::VCP_FPS_COUNTER)),
     ("crosshair", "crosshair", Shortcut::Toggle(monitor::VCP_CROSSHAIR)),
     ("stopwatch", "stopwatch", Shortcut::Toggle(monitor::VCP_STOPWATCH)),
@@ -186,6 +239,29 @@ struct App {
     system_hdr: Cell<Option<bool>>,
     /// Pending system HDR change (a newer change cancels an older one).
     hdr_sync: Cell<u32>,
+    /// When the app last changed the system HDR itself, and the last HDR mode the monitor had (for turning HDR on
+    /// from the system side). `hdr_poll_busy` keeps the system HDR checks from overlapping.
+    system_hdr_changed_at: Cell<Option<std::time::Instant>>,
+    last_hdr_mode: Cell<u16>,
+    hdr_poll_busy: Cell<bool>,
+    /// Minute (unix time / 60) at which the schedule of the scenes last ran.
+    scene_minute: Cell<i64>,
+    /// The model of the series the monitor is (detected from its EDID name); `None` = unknown.
+    model: Cell<Option<&'static models::Model>>,
+    /// Rows of the scenes list (rebuilt when scenes change) and the scene names the tray menu shows.
+    scene_rows: RefCell<Vec<adw::ActionRow>>,
+    /// Switches of the linked displays (see `backlight.rs`).
+    linked_rows: RefCell<Vec<adw::SwitchRow>>,
+    /// Automatic brightness (see `ambient.rs`): last illuminance in lux, the last brightness applied, the sensor
+    /// subscription while it is on.
+    ambient_lux: Cell<Option<f64>>,
+    ambient_applied: Cell<Option<u16>>,
+    ambient_target: Cell<Option<u16>>,
+    ambient_ramping: Cell<bool>,
+    ambient_subscription: RefCell<Option<gio::SignalSubscription>>,
+    tray_scenes: tray::TrayScenesState,
+    /// Connection to the system bus (keeps the suspend/resume subscription alive).
+    system_bus: RefCell<Option<gio::SignalSubscription>>,
     /// Color Enhance level at the last update, and the saturation the user had set while it was 0.
     color_enhance_level: Cell<u16>,
     /// A profile change is in progress (see `start_profile_load`) and a counter for its safety timeout.
@@ -247,28 +323,35 @@ fn translate_startup_message(lang: &AppLang, message: &str) -> String {
         "Searching for monitors..." => tr(lang, "splash_searching_monitors"),
         "Loading cached settings..." => tr(lang, "splash_loading_cached"),
         "Reading picture profile..." => tr(lang, "splash_reading_profile"),
-        "Monitor not found" => tr(lang, "splash_monitor_not_found"),
+        "Waiting for the monitor..." => tr(lang, "splash_waiting"),
         _ => message.to_string(),
     }
 }
 
-fn build_application(app: &adw::Application) {
+/// `background`: started by the session's autostart with "Start minimized": no window until it is asked for.
+fn build_application(app: &adw::Application, background: bool) {
     log::versions();
     register_app_icons();
     let _ = app_settings::ensure_desktop_entry();
 
     let cfg = app_settings::load();
+    if cfg.auto_start {
+        // Older versions wrote the autostart entry without `--autostart`.
+        let _ = app_settings::sync_autostart(&cfg);
+    }
     let lang = resolve_lang(cfg.language);
     apply_theme(cfg.theme);
+    // Right-to-left languages mirror the layout (a change of language needs a restart for this).
+    gtk4::Widget::set_default_direction(if lang == AppLang::AR { gtk4::TextDirection::Rtl } else { gtk4::TextDirection::Ltr });
     let ui = Ui::new(app);
 
     // Layout check without a monitor: `TITAN_CHECK_UI=1 titan_control` (`TITAN_CHECK_LANG=en|pl` picks the language).
-    if std::env::var_os("TITAN_CHECK_UI").is_some() {
-        let lang = match std::env::var("TITAN_CHECK_LANG").as_deref() {
-            Ok("en") => AppLang::EN,
-            Ok("pl") => AppLang::PL,
-            _ => lang,
-        };
+    if std::env::var_os("TITAN_CHECK_UI").is_some() && std::env::var_os("TITAN_CHECK_APP").is_none() {
+        // A language code from `src/lang` (en, pl, de, pt_BR, zh_CN...).
+        let lang = std::env::var("TITAN_CHECK_LANG")
+            .ok()
+            .and_then(|code| i18n::LANGUAGES.iter().find(|info| info.code.eq_ignore_ascii_case(&code)).map(|info| info.lang))
+            .unwrap_or(lang);
         for (button, label, source) in ui.subtitles_to_info(INFO_ROWS) {
             let text = tr_pl(&lang, &source);
             label.set_label(&text);
@@ -280,11 +363,18 @@ fn build_application(app: &adw::Application) {
             ui.add_favorite_star(row, false);
         }
         ui.align_rows();
+        if std::env::var_os("TITAN_CHECK_OFFLINE").is_some() {
+            ui.get::<adw::Banner>("monitor_banner").set_revealed(true);
+            ui.get::<gtk4::Widget>("stack").set_sensitive(false);
+        }
         ui.show_favorite_stars(std::env::var_os("TITAN_CHECK_STARS").is_some());
         ui.show_wallpaper(monitor::query_system_display_state(None).ok().and_then(|state| monitor::system_wallpaper(&state)));
         println!("UI OK: {} sliders", ui.scales.len());
         match std::env::var("TITAN_CHECK_UI_SHOTS") {
-            Ok(dir) => save_page_screenshots(app.clone(), ui, std::path::PathBuf::from(dir)),
+            Ok(dir) => {
+                let (window, prefs, stack) = (ui.window.clone(), ui.prefs.clone(), ui.get("stack"));
+                save_page_screenshots(app.clone(), window, prefs, stack, Rc::new(ui), std::path::PathBuf::from(dir));
+            }
             Err(_) => app.quit(),
         }
         return;
@@ -293,12 +383,22 @@ fn build_application(app: &adw::Application) {
     let info_texts = ui.subtitles_to_info(INFO_ROWS);
     let (worker_tx, worker_rx) = mpsc::channel::<WorkerCmd>();
     let (ui_tx, ui_rx) = async_channel::unbounded::<monitor::UiCmd>();
-    let splash = build_splash(app, &lang, !cfg.start_minimized);
+    let splash = build_splash(app, &lang, !background);
     let _ = worker_tx.send(WorkerCmd::DydsWithAdaptiveSync(cfg.firmware_package.dyds_with_adaptive_sync()));
     let bindings = Bindings::new(worker_tx, ui.scales.clone());
 
     let app_state = Rc::new(App {
         tray_favorites: Arc::new(Mutex::new(favorite_profile_entries(&cfg))),
+        tray_scenes: Arc::new(Mutex::new(Vec::new())),
+        scene_rows: RefCell::default(),
+        linked_rows: RefCell::default(),
+        ambient_lux: Cell::new(None),
+        ambient_applied: Cell::new(None),
+        ambient_target: Cell::new(None),
+        ambient_ramping: Cell::new(false),
+        ambient_subscription: RefCell::default(),
+        model: Cell::new(None),
+        system_bus: RefCell::default(),
         tray_shortcuts: Arc::new(Mutex::new(favorite_tray_shortcut_entries(&cfg, &lang))),
         tray_active_mode: Arc::new(Mutex::new(None)),
         tray_choices: Arc::new(Mutex::new(tray::TrayChoiceState::default())),
@@ -317,6 +417,10 @@ fn build_application(app: &adw::Application) {
         info_texts,
         system_hdr: Cell::new(None),
         hdr_sync: Cell::new(0),
+        system_hdr_changed_at: Cell::new(None),
+        last_hdr_mode: Cell::new(monitor::HDR_VALUES[1]),
+        hdr_poll_busy: Cell::new(false),
+        scene_minute: Cell::new(0),
         color_enhance_level: Cell::new(0),
         profile_loading: Cell::new(false),
         profile_load_generation: Cell::new(0),
@@ -337,6 +441,11 @@ fn build_application(app: &adw::Application) {
     setup_preferences(a);
     setup_info(a);
     setup_favorites(a);
+    scene_ui::setup(a);
+    backlight::setup(a);
+    ambient::setup(a);
+    watch_suspend(a);
+    watch_system_hdr(a);
     a.ui.align_rows();
     {
         let app_state = a.clone();
@@ -344,8 +453,12 @@ fn build_application(app: &adw::Application) {
     }
     sync_state(a);
 
-    monitor::start_worker(worker_rx, ui_tx);
-    receive_monitor_messages(a, ui_rx, splash, app.clone());
+    // `TITAN_CHECK_APP=1`: the whole app without a monitor (no worker, no tray), for checks with saved scenes.
+    let check_app = std::env::var_os("TITAN_CHECK_APP").is_some();
+    if !check_app {
+        monitor::start_worker(worker_rx, ui_tx);
+    }
+    receive_monitor_messages(a, ui_rx, splash, background);
 
     {
         let tx = a.tx().clone();
@@ -360,6 +473,10 @@ fn build_application(app: &adw::Application) {
             if let Ok(mut state) = a2.tray_window_visible.lock() {
                 *state = window.is_visible();
             }
+            // Opening the window while the monitor does not answer: look for it right away.
+            if window.is_visible() && a2.ui.get::<adw::Banner>("monitor_banner").is_revealed() {
+                let _ = a2.tx().send(WorkerCmd::RefreshAll);
+            }
             a2.refresh_tray();
         });
     }
@@ -368,28 +485,40 @@ fn build_application(app: &adw::Application) {
         window.set_visible(false);
         glib::Propagation::Stop
     });
+    if let Ok(dir) = std::env::var("TITAN_CHECK_UI_SHOTS")
+        && check_app
+    {
+        let (window, prefs, stack) = (a.ui.window.clone(), a.ui.prefs.clone(), a.ui.get("stack"));
+        save_page_screenshots(app.clone(), window, prefs, stack, a.clone(), std::path::PathBuf::from(dir));
+        return;
+    }
     setup_tray(app, a);
 }
 
 /// Development aid: renders every page of the window and the preferences dialog into `dir` as PNG, then quits.
-fn save_page_screenshots(app: adw::Application, ui: Ui, dir: std::path::PathBuf) {
+fn save_page_screenshots(
+    app: adw::Application,
+    window: adw::ApplicationWindow,
+    prefs: adw::PreferencesDialog,
+    stack: gtk4::Stack,
+    keep_alive: Rc<dyn std::any::Any>,
+    dir: std::path::PathBuf,
+) {
     let _ = std::fs::create_dir_all(&dir);
     let size = |name: &str, default: i32| std::env::var(name).ok().and_then(|v| v.parse().ok()).unwrap_or(default);
-    ui.window.set_default_size(size("TITAN_CHECK_UI_WIDTH", 1020), size("TITAN_CHECK_UI_HEIGHT", 900));
-    ui.window.present();
-    let stack: gtk4::Stack = ui.get("stack");
+    window.set_default_size(size("TITAN_CHECK_UI_WIDTH", 1020), size("TITAN_CHECK_UI_HEIGHT", 900));
+    window.present();
     let mut shots: Vec<String> = (0..stack.pages().n_items())
         .filter_map(|index| stack.pages().item(index).and_downcast::<gtk4::StackPage>())
         .filter_map(|page| page.name().map(|name| name.to_string()))
         .collect();
     shots.push("preferences".into());
-    let ui = Rc::new(ui);
     let step = Rc::new(Cell::new(0usize));
     glib::timeout_add_local(Duration::from_millis(700), move || {
+        let _keep = &keep_alive;
         let index = step.get();
         if index > 0 {
-            let window = &ui.window;
-            let paintable = gtk4::WidgetPaintable::new(Some(window));
+            let paintable = gtk4::WidgetPaintable::new(Some(&window));
             let snapshot = gtk4::Snapshot::new();
             paintable.snapshot(&snapshot, window.width() as f64, window.height() as f64);
             if let (Some(node), Some(renderer)) = (snapshot.to_node(), window.renderer()) {
@@ -403,7 +532,7 @@ fn save_page_screenshots(app: adw::Application, ui: Ui, dir: std::path::PathBuf)
                 app.quit();
                 return glib::ControlFlow::Break;
             }
-            Some("preferences") => ui.prefs.present(Some(&ui.window)),
+            Some("preferences") => prefs.present(Some(&window)),
             Some(page) => stack.set_visible_child_name(page),
         }
         step.set(index + 1);
@@ -411,15 +540,61 @@ fn save_page_screenshots(app: adw::Application, ui: Ui, dir: std::path::PathBuf)
     });
 }
 
+/// The monitor answers (or does not, e.g. it shows another input): the banner explains it, the controls follow.
+fn show_connection(a: &Rc<App>, online: bool) {
+    a.ui.get::<adw::Banner>("monitor_banner").set_revealed(!online);
+    a.ui.get::<gtk4::Widget>("stack").set_sensitive(online);
+}
+
+/// Fills the language list of Preferences: "System" (in the app language), then the 22 languages by their own names.
+/// 0 = system, the rest in the order of `i18n::LANGUAGES`.
+fn fill_language_combo(a: &Rc<App>) {
+    let combo: adw::ComboRow = a.ui.get("pref_language");
+    let selected = match a.cfg.borrow().language {
+        None => 0,
+        Some(id) => i18n::LANGUAGES.iter().position(|info| info.id == id).map_or(0, |position| position as u32 + 1),
+    };
+    let mut names = vec![tr_pl(&a.lang(), "Systemowy")];
+    names.extend(i18n::LANGUAGES.iter().map(|info| info.native.to_string()));
+    let names: Vec<&str> = names.iter().map(String::as_str).collect();
+    bindings::suppress(|| {
+        combo.set_model(Some(&gtk4::StringList::new(&names)));
+        combo.set_selected(selected);
+    });
+}
+
+/// Shows what the model has: hides what it does not (DyDs, the lighting page, USB settings), offers the light
+/// sensor where the model has one. An unknown model keeps everything. The model is recognised from the EDID name.
+fn apply_model(a: &Rc<App>) {
+    let detected = a.info.borrow().as_ref().and_then(|info| models::detect(&info.name));
+    let chosen = detected;
+    a.model.set(chosen);
+    let shown = |feature: fn(&models::Model) -> Option<bool>| chosen.is_none_or(|model| feature(model) != Some(false));
+    let ui = &a.ui;
+    ui.get::<gtk4::Widget>("row_dyds").set_visible(shown(|model| model.dyds));
+    let stack: gtk4::Stack = ui.get("stack");
+    if let Some(child) = stack.child_by_name("lighting") {
+        stack.page(&child).set_visible(shown(|model| model.led));
+    }
+    for id in ["row_usb_hub", "usb_power_sleep"] {
+        ui.get::<gtk4::Widget>(id).set_visible(shown(|model| model.usb));
+    }
+    let sensor = chosen.is_some_and(|model| model.light_sensor == Some(true));
+    ui.get::<gtk4::Widget>("light_sensor").set_visible(sensor);
+    if sensor && a.bindings.get(monitor::VCP_LIGHT_SENSOR).is_none() {
+        let _ = a.tx().send(WorkerCmd::ReadCodes(vec![monitor::VCP_LIGHT_SENSOR]));
+    }
+    refresh_picture_models(a);
+}
+
 /// Plain labels are not handled by the translator: the status under the monitor picture until it is connected.
 fn translate_labels(ui: &Ui, lang: &AppLang) {
     ui.get::<gtk4::Label>("ov_monitor_subtitle").set_label(&tr_pl(lang, "Łączenie z monitorem…"));
 }
 
-/// App language: the saved choice, else the system language; only Polish and English are translated.
+/// App language: the saved choice, else the system language (English when the system language is not offered).
 fn resolve_lang(saved: Option<u32>) -> AppLang {
-    let lang = saved.map(i18n::lang_from_index).unwrap_or_else(i18n::detect_system_lang);
-    if lang == AppLang::PL { AppLang::PL } else { AppLang::EN }
+    saved.map(i18n::lang_from_index).unwrap_or_else(i18n::detect_system_lang)
 }
 
 fn apply_theme(theme: u32) {
@@ -632,6 +807,7 @@ fn bind_settings(a: &Rc<App>) {
     b.bind(VCP_OSD_LOCK, switch("osd_lock", 1, 0));
     b.bind(VCP_BUTTON_LOCK, switch("button_lock", values::BUTTONS_LOCKED, values::BUTTONS_UNLOCKED));
     b.bind(VCP_DCR, switch("dcr", 1, 0));
+    b.bind(VCP_LIGHT_SENSOR, switch("light_sensor", 1, 0));
     // Mute: speaker button on the volume row (speaker / crossed-out speaker).
     let mute: gtk4::ToggleButton = ui.get("mute");
     mute.connect_toggled(|button| {
@@ -729,6 +905,18 @@ fn bind_settings(a: &Rc<App>) {
     let led_buttons: Vec<gtk4::ToggleButton> = (1..=7).map(|index| ui.get(&format!("led_c{index}"))).collect();
     b.bind(VCP_LED_COLOR, Control::Buttons { buttons: led_buttons, values: values::LED_COLOR.to_vec() });
 
+    // HDR set in the app also turns the system HDR on or off (never the other way: what the monitor reads from its own
+    // state, e.g. after a switch of the input, is shown as it is and does not touch the system).
+    {
+        let tx = a.tx().clone();
+        let app = Rc::downgrade(a);
+        b.set_sender(VCP_HDR, move |value| {
+            let _ = tx.send(WorkerCmd::Set(VCP_HDR, value));
+            if let Some(app) = app.upgrade() {
+                glib::idle_add_local_once(move || sync_system_hdr(&app));
+            }
+        });
+    }
     // Output Range: the monitor needs Auto (0) before another range.
     {
         let tx = a.tx().clone();
@@ -819,7 +1007,10 @@ fn finish_profile_load(a: &Rc<App>) {
 
 /// Fills the picture mode combo.
 fn refresh_picture_models(a: &Rc<App>) {
-    let order: Vec<u16> = (0..monitor::PICTURE_MODE_NAMES.len() as u16).collect();
+    // The DyDs picture modes (1 and 2) only exist on the models with DyDs.
+    let dyds = a.model.get().is_none_or(|model| model.dyds != Some(false));
+    let order: Vec<u16> =
+        (0..monitor::PICTURE_MODE_NAMES.len() as u16).filter(|&mode| dyds || !matches!(mode, 1 | 2)).collect();
     let names: Vec<&str> = order.iter().map(|&mode| monitor::PICTURE_MODE_NAMES[mode as usize]).collect();
     *a.picture_order.borrow_mut() = order;
     bindings::suppress(|| {
@@ -881,9 +1072,12 @@ fn show_saturation(a: &Rc<App>) {
     let was_on = a.color_enhance_level.replace(level) > 0;
     let current = |index: usize| a.bindings.get(monitor::SATURATION_CODES[index]);
     let forced = monitor::color_enhance_saturation(level);
+    // Copied out first: restoring the values below re-enters this function (through the change notification), and a
+    // borrow of the cell held across that call would make its own update panic.
+    let saved_saturation = *a.user_saturation.borrow();
     let values: [Option<u16>; 6] = if let Some(forced) = forced {
         forced.map(Some)
-    } else if was_on && let Some(saved) = *a.user_saturation.borrow() {
+    } else if was_on && let Some(saved) = saved_saturation {
         for (index, code) in monitor::SATURATION_CODES.into_iter().enumerate() {
             if current(index) != Some(saved[index]) {
                 a.bindings.local_change(code, saved[index]);
@@ -1095,7 +1289,9 @@ fn sync_state(a: &Rc<App>) {
     show_saturation(a);
 
     show_picture_mode(a);
-    sync_system_hdr(a);
+    if let Some(mode) = get(VCP_HDR).filter(|mode| *mode != HDR_VALUES[0]) {
+        a.last_hdr_mode.set(mode);
+    }
     let hdr = get(VCP_HDR).and_then(|v| HDR_VALUES.iter().position(|&x| x == v)).unwrap_or(0);
     let gamma = get(VCP_GAMMA).and_then(|v| GAMMA_VALUES.iter().position(|&x| x == v)).unwrap_or(2);
     let changed = a.tray_choices.lock().map(|mut choices| {
@@ -1107,6 +1303,83 @@ fn sync_state(a: &Rc<App>) {
     if changed.unwrap_or(false) {
         a.refresh_tray();
     }
+}
+
+/// After the computer wakes up from sleep the monitor may have changed (another input, settings changed in the OSD):
+/// read everything again, without writing anything.
+fn watch_suspend(a: &Rc<App>) {
+    let a2 = a.clone();
+    glib::spawn_future_local(async move {
+        let Ok(connection) = gio::bus_get_future(gio::BusType::System).await else { return };
+        let a3 = a2.clone();
+        let subscription = connection.subscribe_to_signal(
+            Some("org.freedesktop.login1"),
+            Some("org.freedesktop.login1.Manager"),
+            Some("PrepareForSleep"),
+            Some("/org/freedesktop/login1"),
+            None,
+            gio::DBusSignalFlags::NONE,
+            move |signal| {
+                // The argument is true when going to sleep and false when waking up.
+                if signal.parameters.child_value(0).get::<bool>() == Some(false) {
+                    let a4 = a3.clone();
+                    glib::timeout_add_local_once(Duration::from_secs(3), move || {
+                        log!("[power] woke up: reading the monitor again");
+                        start_profile_load(&a4);
+                        let _ = a4.tx().send(WorkerCmd::RefreshAll);
+                        refresh_system_display(&a4);
+                    });
+                }
+            },
+        );
+        *a2.system_bus.borrow_mut() = Some(subscription);
+    });
+}
+
+/// Checks the system HDR every few seconds: when it is turned on or off outside the app (KDE settings, a shortcut),
+/// the monitor's HDR follows (on = the last HDR mode the monitor had, Auto at first).
+fn watch_system_hdr(a: &Rc<App>) {
+    let a = a.clone();
+    glib::timeout_add_local(SYSTEM_HDR_POLL, move || {
+        let offline = a.ui.get::<adw::Banner>("monitor_banner").is_revealed();
+        // Right after the app's own change KDE may still report the old state.
+        let own_change = a.system_hdr_changed_at.get().is_some_and(|at| at.elapsed() < Duration::from_secs(8));
+        if offline || own_change || a.hdr_poll_busy.get() || a.system_hdr.get().is_none() {
+            return glib::ControlFlow::Continue;
+        }
+        a.hdr_poll_busy.set(true);
+        let connector = a.connector.borrow().clone();
+        let a2 = a.clone();
+        glib::spawn_future_local(async move {
+            let state = gio::spawn_blocking(move || {
+                monitor::query_system_display_state((!connector.is_empty()).then_some(connector.as_str()))
+            })
+            .await;
+            a2.hdr_poll_busy.set(false);
+            if let Ok(Ok(state)) = state
+                && let Some(system) = state.hdr
+            {
+                follow_system_hdr(&a2, system);
+            }
+        });
+        glib::ControlFlow::Continue
+    });
+}
+
+/// The system HDR differs from what the app knows: it was changed outside the app, so the monitor follows.
+fn follow_system_hdr(a: &Rc<App>, system: bool) {
+    if a.system_hdr.get() == Some(system) {
+        return;
+    }
+    a.system_hdr.set(Some(system));
+    log!("[HDR] system HDR turned {} outside the app", if system { "on" } else { "off" });
+    let monitor_on = a.bindings.get(monitor::VCP_HDR).is_some_and(|value| value != monitor::HDR_VALUES[0]);
+    if monitor_on != system {
+        let value = if system { a.last_hdr_mode.get() } else { monitor::HDR_VALUES[0] };
+        a.bindings.show_local(&HashMap::from([(monitor::VCP_HDR, value)]));
+        let _ = a.tx().send(WorkerCmd::Set(monitor::VCP_HDR, value));
+    }
+    sync_state(a);
 }
 
 /// Mirrors the monitor HDR (any mode but Off) to the system HDR of its output, once the value is stable.
@@ -1126,6 +1399,7 @@ fn sync_system_hdr(a: &Rc<App>) {
             return;
         }
         a2.system_hdr.set(Some(hdr));
+        a2.system_hdr_changed_at.set(Some(std::time::Instant::now()));
         sync_state(&a2);
         std::thread::spawn(move || {
             if let Err(error) = monitor::set_system_hdr(&output, hdr) {
@@ -1133,6 +1407,24 @@ fn sync_system_hdr(a: &Rc<App>) {
             }
         });
     });
+}
+
+/// Changes the display mode of the monitor's output; a failure is shown in a dialog and the screen state is re-read.
+fn change_display_mode(a: &Rc<App>, state: &monitor::SystemDisplayState, resolution: &str, refresh: Option<&str>, scale: Option<u16>) {
+    match monitor::set_system_display_mode(&state.output, resolution, refresh, scale) {
+        Ok(()) => {
+            log!("[display] mode {resolution} @ {}", refresh.unwrap_or("-"));
+            let a2 = a.clone();
+            glib::timeout_add_local_once(Duration::from_millis(350), move || refresh_system_display(&a2));
+        }
+        Err(error) => {
+            log!("[display] mode change failed: {error}");
+            let dialog = adw::AlertDialog::new(Some("Display mode change failed"), Some(&error.to_string()));
+            dialog.add_response("ok", "OK");
+            dialog.present(Some(&a.ui.window));
+            refresh_system_display(a);
+        }
+    }
 }
 
 fn setup_system_display(a: &Rc<App>) {
@@ -1162,19 +1454,7 @@ fn setup_system_display(a: &Rc<App>) {
                     state.scaling_options.get(combo.selected() as usize).copied(),
                 ),
             };
-            match monitor::set_system_display_mode(&state.output, &resolution, refresh.as_deref(), scale) {
-                Ok(()) => {
-                    let a3 = a2.clone();
-                    glib::timeout_add_local_once(Duration::from_millis(350), move || refresh_system_display(&a3));
-                }
-                Err(error) => {
-                    log!("[display] mode change failed: {error}");
-                    let dialog = adw::AlertDialog::new(Some("Display mode change failed"), Some(&error.to_string()));
-                    dialog.add_response("ok", "OK");
-                    dialog.present(Some(&a2.ui.window));
-                    refresh_system_display(&a2);
-                }
-            }
+            change_display_mode(&a2, &state, &resolution, refresh.as_deref(), scale);
         });
     }
 }
@@ -1230,12 +1510,6 @@ fn setup_preferences(a: &Rc<App>) {
     let modifier: adw::ComboRow = ui.get("pref_favorite_modifier");
 
     bindings::suppress(|| {
-        // 0 = system, 1 = English, 2 = Polish.
-        language.set_selected(match cfg.language {
-            None => 0,
-            Some(index) if i18n::lang_from_index(index) == AppLang::PL => 2,
-            Some(_) => 1,
-        });
         theme.set_selected(cfg.theme);
         tray_icon.set_selected(match cfg.tray_icon_style {
             TrayIconStyle::Theme => 0,
@@ -1248,6 +1522,7 @@ fn setup_preferences(a: &Rc<App>) {
         modifier.set_selected(StepModifier::ALL.iter().position(|m| *m == cfg.favorite_modifier).unwrap_or(0) as u32);
     });
     a.ui.set_favorite_modifier(cfg.favorite_modifier);
+    fill_language_combo(a);
 
     {
         let a = a.clone();
@@ -1256,9 +1531,8 @@ fn setup_preferences(a: &Rc<App>) {
                 return;
             }
             let saved = match combo.selected() {
-                1 => Some(i18n::lang_index(&AppLang::EN)),
-                2 => Some(i18n::lang_index(&AppLang::PL)),
-                _ => None,
+                0 => None,
+                position => i18n::LANGUAGES.get(position as usize - 1).map(|info| info.id),
             };
             let lang = resolve_lang(saved);
             a.lang.set(lang);
@@ -1266,6 +1540,15 @@ fn setup_preferences(a: &Rc<App>) {
             a.update_info_texts();
             a.ui.translator.apply(&lang);
             rebuild_menu(&a);
+            scene_ui::rebuild(&a);
+            backlight::rebuild(&a);
+            apply_model(&a);
+            // The language list is rebuilt (the "System" entry changes) after this handler has finished: replacing
+            // the model of the combo inside its own notification locks GTK up.
+            let a2 = a.clone();
+            glib::idle_add_local_once(move || {
+                fill_language_combo(&a2);
+            });
             if let Ok(mut shortcuts) = a.tray_shortcuts.lock() {
                 *shortcuts = favorite_tray_shortcut_entries(&a.cfg.borrow(), &lang);
             }
@@ -1353,7 +1636,7 @@ fn receive_monitor_messages(
     a: &Rc<App>,
     ui_rx: async_channel::Receiver<monitor::UiCmd>,
     splash: (adw::Window, gtk4::Label),
-    app: adw::Application,
+    background: bool,
 ) {
     let a = a.clone();
     glib::spawn_future_local(async move {
@@ -1366,9 +1649,21 @@ fn receive_monitor_messages(
                     a.bindings.apply(&info.settings, true);
                     *a.info.borrow_mut() = Some(info);
                     refresh_system_display(&a);
+                    show_connection(&a, true);
+                    apply_model(&a);
                     splash.close();
-                    if !a.cfg.borrow().start_minimized {
+                    if !background && !a.ui.window.is_visible() {
                         a.ui.window.present();
+                    }
+                }
+                monitor::UiCmd::Connection(online) => {
+                    show_connection(&a, online);
+                    if !online && splash.is_visible() {
+                        // First start without an answering monitor: show the window with the banner instead.
+                        splash.close();
+                        if !background {
+                            a.ui.window.present();
+                        }
                     }
                 }
                 monitor::UiCmd::Settings(values) => a.bindings.apply(&values, true),
@@ -1376,16 +1671,6 @@ fn receive_monitor_messages(
                 monitor::UiCmd::Corrected(values) => a.bindings.apply(&values, false),
                 monitor::UiCmd::Progress(message) => {
                     splash_label.set_label(&translate_startup_message(&a.lang(), &message));
-                }
-                monitor::UiCmd::Error(error) => {
-                    splash_label.set_label(&translate_startup_message(&a.lang(), &error));
-                    if !splash.is_visible() {
-                        splash.present();
-                    }
-                    if error == "Monitor not found" {
-                        let app = app.clone();
-                        glib::timeout_add_local_once(Duration::from_secs(3), move || app.quit());
-                    }
                 }
                 monitor::UiCmd::UsageTimeUpdated(usage_mins) => {
                     a.ui.get::<adw::ActionRow>("info_usage").set_subtitle(&format_usage_minutes(usage_mins));
@@ -1526,11 +1811,18 @@ fn run_shortcut(a: &Rc<App>, id: &str) {
             }
         }
         Shortcut::Choice(code) => {
-            if let Some(Control::Toggles { group, .. }) = a.bindings.control(code)
-                && a.bindings.is_sensitive(code)
-                && group.n_toggles() > 0
-            {
-                group.set_active((group.active().wrapping_add(1)) % group.n_toggles());
+            match a.bindings.control(code) {
+                Some(Control::Toggles { group, .. }) if a.bindings.is_sensitive(code) && group.n_toggles() > 0 => {
+                    group.set_active((group.active().wrapping_add(1)) % group.n_toggles());
+                }
+                // Lists (the input source): the next entry.
+                Some(Control::Combo { row, .. }) if a.bindings.is_sensitive(code) => {
+                    let count = row.model().map_or(0, |model| model.n_items());
+                    if count > 0 {
+                        row.set_selected((row.selected().wrapping_add(1)) % count);
+                    }
+                }
+                _ => {}
             }
         }
     }
@@ -1546,6 +1838,13 @@ fn select_shortcut_option(a: &Rc<App>, id: &str, index: usize) {
         return;
     }
     let Shortcut::Choice(code) = action else { return };
+    if let Some(Control::Combo { row, .. }) = a.bindings.control(code)
+        && a.bindings.is_sensitive(code)
+        && (index as u32) < row.model().map_or(0, |model| model.n_items())
+    {
+        row.set_selected(index as u32);
+        return;
+    }
     if let Some(Control::Toggles { group, .. }) = a.bindings.control(code)
         && a.bindings.is_sensitive(code)
         && (index as u32) < group.n_toggles()
@@ -1564,6 +1863,10 @@ fn setup_tray(app: &adw::Application, a: &Rc<App>) {
             }
         })
     };
+    let select_scene = {
+        let a = a.clone();
+        Rc::new(move |index: usize| scene_ui::apply(&a, index))
+    };
     let shortcut = {
         let a = a.clone();
         Rc::new(move |id: &str| run_shortcut(&a, id))
@@ -1578,11 +1881,13 @@ fn setup_tray(app: &adw::Application, a: &Rc<App>) {
         app.hold(),
         a.lang(),
         a.tray_favorites.clone(),
+        a.tray_scenes.clone(),
         a.tray_active_mode.clone(),
         a.tray_shortcuts.clone(),
         a.tray_window_visible.clone(),
         a.tray_choices.clone(),
         style,
+        select_scene,
         select_favorite,
         shortcut,
         option,

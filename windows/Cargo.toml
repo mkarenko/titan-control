@@ -1,6 +1,6 @@
 [package]
 name = "titan-control-win"
-version = "1.0.1"
+version = "1.1.0"
 edition = "2024"
 rust-version = "1.88"
 description = "Native Windows control for the Titan Army P275MV PLUS monitor over DDC/CI"

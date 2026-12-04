@@ -3114,7 +3114,7 @@ pub fn handle_command(app: &mut App, item: HWND, notification: u32) {
                         app.settings.profiles.get(sel - 1).map(|p| p.name.clone())
                     };
                     app.window = Some(window);
-                    crate::app::select_profile(app, target.as_deref());
+                    crate::app::apply_profile_by_user(app, target.as_deref());
                     apply_state(app);
                     refresh_availability(app);
                     return;

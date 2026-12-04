@@ -39,7 +39,20 @@ pub struct AutoProfileApp {
 pub struct MonitorProfile {
     pub name: String,
     pub values: HashMap<u8, u16>,
+    /// Input (0x57 value) switched to at the end when the profile is applied by hand, like a Linux scene. Never
+    /// switched by Auto Profiles: from another input the way back needs the monitor's buttons.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub input: Option<u16>,
 }
+
+/// Choices of the profile's final input switch (the Linux scene list): label, 0x57 value.
+pub const PROFILE_INPUTS: &[(&str, Option<u16>)] = &[
+    ("Bez zmiany", None),
+    ("USB-C", Some(3)),
+    ("HDMI 1", Some(4)),
+    ("HDMI 2", Some(5)),
+    ("DisplayPort", Some(1)),
+];
 
 /// Extracts a normalized lowercase executable stem (`"C:\Games\Game.exe"` -> `"game"`).
 pub fn normalize_process_name(exe: &str) -> String {
@@ -73,6 +86,10 @@ pub struct AppSettings {
     pub auto_profiles_default: Option<String>,
     pub profiles: Vec<MonitorProfile>,
     pub active_profile: Option<String>,
+    /// Built-in displays (WMI instance names) whose brightness follows the monitor's brightness slider.
+    pub linked_backlights: Vec<String>,
+    /// Brightness from the laptop's ambient light sensor.
+    pub auto_brightness: bool,
 }
 
 /// Look of the tray icon.

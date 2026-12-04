@@ -677,7 +677,7 @@ fn bind_settings(a: &Rc<App>) {
     b.bind(VCP_POWER_SAVING, toggles("power_saving", &[0, 1, 2]));
 
     // Combos.
-    let inputs = [0, 1, 3, 5, 6]; // auto, DP, USB-C, HDMI-1, HDMI-2 (0x57)
+    let inputs = [0, 1, 3, 4, 5]; // auto, DP-1, USB-C (DP-2), HDMI-1, HDMI-2 (0x57)
     b.bind(VCP_INPUT_SELECT, combo("input_select", &inputs));
     b.bind(VCP_OUTPUT_RANGE, combo("output_range", &OUTPUT_RANGE_VALUES));
     b.bind(VCP_RATIO, combo("ratio", &values::RATIO));

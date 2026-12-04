@@ -142,7 +142,7 @@ pub const VCP_PIP_SIZE: u8 = 0x54;
 pub const VCP_PIP_SWAP: u8 = 0x55;
 /// Reset PIP settings: 1 = reset.
 pub const VCP_PIP_RESET: u8 = 0x56;
-/// Input selection: 0 auto, 1/2 DP, 3 USB-C, 5 HDMI-1, 6 HDMI-2 (low byte of `ff05/69xx`).
+/// Input selection: 0 auto, 1 DP, 3 USB-C (DP-2), 4 HDMI-1, 5 HDMI-2 (low byte of `ff05/69xx`).
 pub const VCP_INPUT_SELECT: u8 = 0x57;
 /// USB hub follows: 0 USB-C, 1 USB-B.
 pub const VCP_USB_HUB_SOURCE: u8 = 0x5F;
@@ -383,6 +383,8 @@ fn route(key: u8) -> Route {
             VCP_DPMS,
             VCP_PIP_SWAP,
             VCP_PIP_RESET,
+            // The monitor stops answering DDC once it shows another input, so the switch cannot be read back.
+            VCP_INPUT_SELECT,
         ]
         .contains(&key);
     Route { code: key, access, verify }
@@ -951,8 +953,8 @@ pub mod values {
     pub const PIP_SIZE: [u16; 3] = [0, 1, 2];
     /// Audio source (0x52): auto, USB-C, HDMI-1, HDMI-2 (only connected inputs are accepted).
     pub const AUDIO_SOURCE: [u16; 4] = [0, 3, 4, 5];
-    /// Input selection (0x57): auto, DP, DP, USB-C, HDMI-1, HDMI-2.
-    pub const INPUT_SELECT: [u16; 6] = [0, 1, 2, 3, 5, 6];
+    /// Input selection (0x57): auto, DP, USB-C, HDMI-1, HDMI-2.
+    pub const INPUT_SELECT: [u16; 5] = [0, 1, 3, 4, 5];
     /// USB hub follows (0x5F): USB-C, USB-B.
     pub const USB_HUB_SOURCE: [u16; 2] = [0, 1];
 

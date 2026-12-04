@@ -289,7 +289,7 @@ VMW also sent `3A = 4` ("sPX"); the monitor does not accept it over DDC.
 
 | Code | Register | Setting | Values |
 | --- | --- | --- | --- |
-| `57` | `[99]` | Input | low byte: 0 auto, 1/2 DP, 3 USB-C, 5 HDMI 1, 6 HDMI 2 (reply `ff05/69xx`) |
+| `57` | `[99]` | Input | low byte: 0 auto, 1 DP, 3 USB-C (DP-2), 4 HDMI 1, 5 HDMI 2 (reply `ff05/69xx`; checked by switching in the OSD, not by the plain `60`) |
 | `60` | `[99]` | Output Range | 0 auto, 1 limited, 2 full; set 0 (auto) before another range |
 | `5F` | `[99]` | USB hub upstream | 0 USB-C, 1 USB-B |
 | `D5` | `[99]` | USB power in sleep | 0/1 |
@@ -304,8 +304,7 @@ VMW also sent `3A = 4` ("sPX"); the monitor does not accept it over DDC.
 | `56` | `[99]` | Reset PIP settings | write 1 |
 
 `51`, `52` and `57` answer `ff05/69xx`: the low byte is the selected source. The high byte `0x69` = `0110 1001` may
-be a mask of available options (bits 0, 3, 5, 6 = auto, USB-C, HDMI 1, HDMI 2 for `57`, with DP unplugged); this is
-unconfirmed. Writes to `51`/`52` do nothing while PIP is off.
+be a mask of available options; this is unconfirmed (its bits do not match the source numbers). Writes to `51`/`52` do nothing while PIP is off.
 
 ### Lighting
 

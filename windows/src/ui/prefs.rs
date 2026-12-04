@@ -33,7 +33,7 @@ const CBS_HASSTRINGS: u32 = 0x0200;
 
 use crate::{
     app::App,
-    i18n::{lang_from_index, lang_index, AppLang},
+    i18n::{lang_from_index, lang_index, LANGUAGES},
     settings::{self, FirmwarePackage, StepModifier, TrayIconStyle},
     win,
 };
@@ -45,6 +45,9 @@ const ID_AUTOSTART: u16 = 203;
 const ID_MINIMIZED: u16 = 204;
 const ID_MODIFIER: u16 = 205;
 const ID_FIRMWARE: u16 = 206;
+const ID_AUTO_BRIGHTNESS: u16 = 207;
+/// Check boxes of the linked built-in displays: `ID_LINKED_FIRST + index`.
+const ID_LINKED_FIRST: u16 = 250;
 const ID_CLOSE: u16 = 210;
 const ID_WEBSITE: u16 = 220;
 const ID_ISSUES: u16 = 221;
@@ -55,6 +58,7 @@ const ID_PICKER_LIST: u16 = 231;
 const ID_PICKER_ADD: u16 = 232;
 const ID_PROFILE_NAME_EDIT: u16 = 240;
 const ID_PROFILE_NAME_OK: u16 = 241;
+const ID_PROFILE_INPUT: u16 = 242;
 
 const MARGIN: i32 = 16;
 const LABEL_WIDTH: i32 = 250;
@@ -67,11 +71,17 @@ pub fn open(app: &mut App) {
         app,
         "TitanPreferences",
         "Preferencje",
-        520,
+        520 + ROW_HEIGHT * optional_rows(),
         |app, hwnd, dpi| build_preferences(app, hwnd, dpi),
         preferences_proc,
     );
     rebuild_main_window(app);
+}
+
+/// Rows of the sections that only a laptop has: automatic brightness and the linked built-in displays.
+fn optional_rows() -> i32 {
+    let panels = crate::linked::panels().len() as i32;
+    i32::from(crate::ambient::available()) + if panels > 0 { panels + 1 } else { 0 }
 }
 
 /// Opens the "About" dialog.
@@ -104,7 +114,7 @@ pub fn new_profile_dialog(app: &mut App) {
         app,
         "TitanNewProfile",
         "Nowy profil",
-        165,
+        235,
         |app, hwnd, dpi| build_new_profile(app, hwnd, dpi),
         new_profile_proc,
     );
@@ -281,15 +291,16 @@ fn build_preferences(app: &mut App, hwnd: HWND, dpi: u32) {
     };
 
     add_label(&app.tr("Język aplikacji"), y, false);
-    let language = match app.settings.language {
-        None => 0,
-        Some(index) if lang_from_index(index) == AppLang::PL => 2,
-        Some(_) => 1,
-    };
-    let language_options = ["Systemowy", "English", "Polski"];
-    let translated: Vec<String> = language_options.iter().map(|option| app.tr(option)).collect();
-    let translated: Vec<&str> = translated.iter().map(String::as_str).collect();
-    add_combo(&translated, language, ID_LANGUAGE, y);
+    // "System", then every language under its own name (the Linux order and ids).
+    let language = app
+        .settings
+        .language
+        .and_then(|index| LANGUAGES.iter().position(|info| info.lang == lang_from_index(index)))
+        .map_or(0, |position| position + 1);
+    let mut language_options = vec![app.tr("Systemowy")];
+    language_options.extend(LANGUAGES.iter().map(|info| info.native.to_string()));
+    let language_options: Vec<&str> = language_options.iter().map(String::as_str).collect();
+    add_combo(&language_options, language, ID_LANGUAGE, y);
     y += scale(ROW_HEIGHT);
 
     add_label(&app.tr("Motyw"), y, false);
@@ -354,6 +365,32 @@ fn build_preferences(app: &mut App, hwnd: HWND, dpi: u32) {
     add_check(&app.tr("Uruchamiaj z systemem"), autostart, ID_AUTOSTART, y);
     y += scale(ROW_HEIGHT);
     add_check(&app.tr("Uruchamiaj zminimalizowany"), app.settings.start_minimized, ID_MINIMIZED, y);
+
+    if crate::ambient::available() {
+        y += scale(ROW_HEIGHT);
+        let check = add_check(&app.tr("Jasność automatyczna"), app.settings.auto_brightness, ID_AUTO_BRIGHTNESS, y);
+        add_dialog_tooltip(
+            tooltip,
+            check,
+            &app.tr("Jasność monitora i połączonych ekranów dopasowuje się do oświetlenia pokoju. Ręczna zmiana suwakiem działa do następnej zmiany oświetlenia"),
+        );
+    }
+    let panels = crate::linked::panels();
+    if !panels.is_empty() {
+        y += scale(ROW_HEIGHT);
+        let label = add_label(&format!("{}  \u{24d8}", app.tr("Połączone ekrany")), y - scale(6), true);
+        add_dialog_tooltip(tooltip, label, &app.tr("Suwak jasności steruje też zaznaczonymi ekranami"));
+        for (index, name) in panels.iter().enumerate() {
+            y += scale(ROW_HEIGHT);
+            let text = if panels.len() == 1 {
+                app.tr("Wbudowany ekran")
+            } else {
+                format!("{} {}", app.tr("Wbudowany ekran"), index + 1)
+            };
+            let linked = app.settings.linked_backlights.contains(name);
+            add_check(&text, linked, ID_LINKED_FIRST + index as u16, y);
+        }
+    }
 
     // Close button.
     unsafe {
@@ -466,11 +503,7 @@ fn handle_command(app: &mut App, hwnd: HWND, id: u16, notification: u32) {
                 return;
             }
             let selection = unsafe { SendMessageW(GetDlgItem(hwnd, ID_LANGUAGE as i32), CB_GETCURSEL, 0, 0) } as usize;
-            let saved = match selection {
-                1 => Some(lang_index(&AppLang::EN)),
-                2 => Some(lang_index(&AppLang::PL)),
-                _ => None,
-            };
+            let saved = selection.checked_sub(1).and_then(|index| LANGUAGES.get(index)).map(|info| lang_index(&info.lang));
             let new_lang = match saved {
                 Some(index) => lang_from_index(index),
                 None => crate::i18n::detect_system_lang(),
@@ -563,6 +596,28 @@ fn handle_command(app: &mut App, hwnd: HWND, id: u16, notification: u32) {
                 == BST_CHECKED as isize;
             app.settings.start_minimized = checked;
             app.save_settings();
+        }
+        ID_AUTO_BRIGHTNESS if notification == BN_CLICKED => {
+            let on = unsafe { SendMessageW(GetDlgItem(hwnd, ID_AUTO_BRIGHTNESS as i32), BM_GETCHECK, 0, 0) }
+                == BST_CHECKED as isize;
+            app.settings.auto_brightness = on;
+            app.save_settings();
+            crate::ambient::set_enabled(app, on);
+        }
+        id if notification == BN_CLICKED
+            && (ID_LINKED_FIRST..ID_LINKED_FIRST + crate::linked::panels().len() as u16).contains(&id) =>
+        {
+            let Some(name) = crate::linked::panels().get((id - ID_LINKED_FIRST) as usize) else { return };
+            let on = unsafe { SendMessageW(GetDlgItem(hwnd, id as i32), BM_GETCHECK, 0, 0) } == BST_CHECKED as isize;
+            app.settings.linked_backlights.retain(|linked| linked != name);
+            if on {
+                app.settings.linked_backlights.push(name.clone());
+            }
+            app.save_settings();
+            crate::linked::sync(app);
+            if on && let Some(brightness) = app.get(crate::monitor::VCP_BRIGHTNESS) {
+                crate::linked::follow(app, brightness);
+            }
         }
         ID_WEBSITE if notification == BN_CLICKED => settings::open_url("https://github.com/mkarenko/titan-control"),
         ID_ISSUES if notification == BN_CLICKED => {
@@ -928,7 +983,45 @@ fn build_new_profile(app: &App, hwnd: HWND, dpi: u32) {
         SendMessageW(edit, WM_SETFONT, app.font as usize, 1);
         SetFocus(edit);
 
-        let btn_y = margin + label_h + edit_h + win::scaled(18, dpi);
+        // Optional input switch at the end (only when the profile is applied by hand).
+        let input_y = margin + label_h + edit_h + win::scaled(14, dpi);
+        let input_label = CreateWindowExW(
+            0,
+            win::wide("STATIC").as_ptr(),
+            win::wide(&app.tr("Przełącz wejście na końcu")).as_ptr(),
+            WS_CHILD | WS_VISIBLE | SS_LEFT,
+            margin,
+            input_y,
+            width,
+            label_h,
+            hwnd,
+            ptr::null_mut(),
+            GetModuleHandleW(ptr::null()),
+            ptr::null_mut(),
+        );
+        SendMessageW(input_label, WM_SETFONT, app.font as usize, 1);
+        let combo = CreateWindowExW(
+            0,
+            win::wide("COMBOBOX").as_ptr(),
+            ptr::null(),
+            WS_CHILD | WS_VISIBLE | WS_TABSTOP | WS_VSCROLL | CBS_DROPDOWNLIST | CBS_HASSTRINGS,
+            margin,
+            input_y + label_h + win::scaled(6, dpi),
+            win::scaled(CONTROL_WIDTH, dpi),
+            win::scaled(200, dpi),
+            hwnd,
+            ID_PROFILE_INPUT as usize as *mut c_void,
+            GetModuleHandleW(ptr::null()),
+            ptr::null_mut(),
+        );
+        SendMessageW(combo, WM_SETFONT, app.font as usize, 1);
+        for (label, _) in crate::settings::PROFILE_INPUTS {
+            let text = win::wide(&app.tr(label));
+            SendMessageW(combo, CB_ADDSTRING, 0, text.as_ptr() as isize);
+        }
+        SendMessageW(combo, CB_SETCURSEL, 0, 0);
+
+        let btn_y = input_y + label_h + edit_h + win::scaled(18, dpi);
         let ok_btn = CreateWindowExW(
             0,
             win::wide("BUTTON").as_ptr(),
@@ -979,7 +1072,12 @@ unsafe extern "system" fn new_profile_proc(hwnd: HWND, message: u32, wparam: WPA
                 let mut buf = vec![0u16; len.max(0) as usize + 1];
                 let copied = unsafe { GetWindowTextW(edit, buf.as_mut_ptr(), buf.len() as i32) } as usize;
                 let name = String::from_utf16_lossy(&buf[..copied]);
-                if crate::app::create_profile(app, name) {
+                let selected = unsafe { SendMessageW(GetDlgItem(hwnd, ID_PROFILE_INPUT as i32), CB_GETCURSEL, 0, 0) };
+                let input = usize::try_from(selected)
+                    .ok()
+                    .and_then(|index| crate::settings::PROFILE_INPUTS.get(index))
+                    .and_then(|(_, value)| *value);
+                if crate::app::create_profile(app, name, input) {
                     close_modal(app, hwnd);
                 }
                 return 0;

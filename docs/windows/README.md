@@ -118,8 +118,11 @@ Two Windows-specific hardening measures came out of testing against the monitor:
 | Lighting: LED on/off, effect, color, strength, front/rear colors, power LED | yes |
 | Monitor: OSD lock, button lock, OSD language, display time, position, transparency, power saving, USB power, quick boot, power off, reset colors, reset brightness/contrast, factory reset | yes |
 | Information: model, firmware package, usage time | yes |
-| Tray: favourites, sliders, options, toggles, show/hide, quit | yes |
-| Preferences: language, theme, tray icon style, autostart, start minimized, favourites key | yes |
+| Tray: favourites, sliders, options, toggles, saved profiles, show/hide, quit | yes |
+| Scenes: saved profiles, optionally ending with an input switch (only when applied by hand, never by Auto Profiles) | yes |
+| Preferences: language (the 22 of the Linux build), theme, tray icon style, autostart, start minimized, favourites key | yes; texts that only the Windows build shows stay in English outside Polish |
+| Linked displays: the brightness slider also sets the laptop's built-in display | yes, through WMI (`WmiMonitorBrightnessMethods`); only shown on a laptop |
+| Automatic brightness from the laptop's ambient light sensor | yes, through `Windows.Devices.Sensors.LightSensor`; only shown when a sensor exists |
 | Favourite stars next to rows, up to five per group | yes |
 | Single instance | yes (named mutex instead of D-Bus) |
 | OSD change detection | on window open and on Refresh, see below |

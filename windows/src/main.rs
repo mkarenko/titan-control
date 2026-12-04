@@ -9,11 +9,13 @@
 #[macro_use]
 mod log;
 
+mod ambient;
 mod app;
 mod auto_hdr;
 mod cache_store;
 mod ddc;
 mod i18n;
+mod linked;
 mod monitor;
 mod settings;
 mod tray;
@@ -49,6 +51,8 @@ pub const WM_QUIT_APP: u32 = WM_APP + 4;
 pub const WM_AUTO_HDR_FOREGROUND: u32 = WM_APP + 5;
 /// Auto HDR watched process exited.
 pub const WM_AUTO_HDR_EXIT: u32 = WM_APP + 6;
+/// The ambient light sensor was found (posted by the `ambient` thread).
+pub const WM_AMBIENT_READY: u32 = WM_APP + 7;
 
 const HOST_CLASS: &str = "TitanControlHost";
 const MUTEX_NAME: &str = "Local\\TitanControl-single-instance";
@@ -124,6 +128,8 @@ fn main() {
         windows_hdr_active: false,
         profile_dirty: false,
         pre_app_state: None,
+        pending_input: None,
+        ambient: Default::default(),
         quit: false,
         lang,
         settings,
@@ -150,6 +156,10 @@ fn main() {
     tray::create(app);
     register_hotkeys(app);
     app::sync_autostart(app);
+    // Linked displays (the laptop's built-in display) and the ambient light sensor are looked for in the background.
+    linked::sync(app);
+    linked::start();
+    ambient::start(app);
     app::schedule_trim(app);
     // `--minimized` starts in the tray; the autostart entry passes it.
     app.start_minimized = app.settings.start_minimized || std::env::args().any(|argument| argument == "--minimized");
@@ -288,10 +298,9 @@ fn unregister_hotkeys(app: &mut App) {
     }
 }
 
-/// Language: the saved choice, else the Windows one; only English and Polish are translated.
+/// Language: the saved choice, else the Windows one.
 fn resolve_lang(saved: Option<u32>) -> AppLang {
-    let language = saved.map(i18n::lang_from_index).unwrap_or_else(i18n::detect_system_lang);
-    if language == AppLang::PL { AppLang::PL } else { AppLang::EN }
+    saved.map(i18n::lang_from_index).unwrap_or_else(i18n::detect_system_lang)
 }
 
 /// Shows a notification next to the tray icon.
@@ -339,6 +348,10 @@ unsafe extern "system" fn host_proc(hwnd: HWND, message: u32, wparam: WPARAM, lp
         WM_AUTO_HDR_EXIT => {
             app::handle_auto_profile_exit(app);
             ui::apply_state(app);
+            0
+        }
+        WM_AMBIENT_READY => {
+            ambient::sync_timer(app);
             0
         }
         WM_HOTKEY => {

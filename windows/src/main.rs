@@ -14,11 +14,13 @@ mod app;
 mod auto_hdr;
 mod cache_store;
 mod ddc;
+mod brightness_curve;
 mod i18n;
 mod linked;
 mod monitor;
 mod settings;
 mod tray;
+mod time_brightness;
 mod ui;
 mod win;
 
@@ -130,9 +132,11 @@ fn main() {
         windows_hdr_active: false,
         profile_dirty: false,
         pre_app_state: None,
-        pending_input: None,
-        ambient: Default::default(),
-        quit: false,
+            pending_input: None,
+            ambient: Default::default(),
+            time_brightness_timer: false,
+            brightness_manual_override_until: None,
+            quit: false,
         lang,
         settings,
     };
@@ -162,6 +166,7 @@ fn main() {
     linked::sync(app);
     linked::start(app);
     ambient::start(app);
+    time_brightness::sync(app);
     app::schedule_trim(app);
     // `--minimized` starts in the tray; the autostart entry passes it.
     app.start_minimized = app.settings.start_minimized || std::env::args().any(|argument| argument == "--minimized");

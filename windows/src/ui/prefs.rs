@@ -647,8 +647,12 @@ fn handle_command(app: &mut App, hwnd: HWND, id: u16, notification: u32) {
             let on = unsafe { SendMessageW(GetDlgItem(hwnd, ID_AUTO_BRIGHTNESS as i32), BM_GETCHECK, 0, 0) }
                 == BST_CHECKED as isize;
             app.settings.auto_brightness = on;
+            if on {
+                app.settings.time_brightness_curve.enabled = false;
+            }
             app.save_settings();
             crate::ambient::set_enabled(app, on);
+            crate::time_brightness::sync(app);
         }
         id if notification == BN_CLICKED
             && (ID_LINKED_FIRST..ID_LINKED_FIRST + crate::linked::panels().len() as u16).contains(&id) =>

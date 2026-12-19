@@ -330,7 +330,23 @@ pub struct Page {
 
 /// Builds the pages of the settings window.
 pub fn pages() -> Vec<Page> {
-    vec![overview(), picture(), gaming(), inputs(), lighting(), monitor_page(), auto_hdr_page()]
+    vec![
+        overview(),
+        picture(),
+        gaming(),
+        inputs(),
+        lighting(),
+        monitor_page(),
+        auto_brightness_page(),
+        auto_hdr_page(),
+    ]
+}
+
+fn auto_brightness_page() -> Page {
+    Page {
+        title: "Auto Brightness",
+        rows: Vec::new(),
+    }
 }
 
 fn overview() -> Page {
@@ -767,7 +783,6 @@ mod tests {
         assert!(search_aliases(find(monitor::VCP_PIP_MODE)).contains("split screen"));
     }
 }
-
 
 
 

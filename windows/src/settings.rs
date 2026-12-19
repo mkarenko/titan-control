@@ -11,7 +11,7 @@ use std::{
 
 use serde::{Deserialize, Serialize};
 
-use crate::monitor;
+use crate::{brightness_curve::BrightnessCurve, monitor};
 
 pub const APP_DISPLAY_NAME: &str = "Titan Control";
 pub const APP_VERSION: &str = concat!(env!("CARGO_PKG_VERSION"), " (Windows)");
@@ -90,6 +90,9 @@ pub struct AppSettings {
     pub linked_backlights: Vec<String>,
     /// Brightness from the laptop's ambient light sensor.
     pub auto_brightness: bool,
+    /// User-defined brightness curve over the 24-hour day.
+    #[serde(default)]
+    pub time_brightness_curve: BrightnessCurve,
 }
 
 /// Look of the tray icon.
@@ -139,6 +142,15 @@ impl StepModifier {
 }
 
 impl AppSettings {
+    pub fn normalized(mut self) -> Self {
+        self.time_brightness_curve = self.time_brightness_curve.normalized();
+        if self.time_brightness_curve.enabled {
+            // The two automation sources must not write brightness simultaneously.
+            self.auto_brightness = false;
+        }
+        self
+    }
+
     pub fn favorite_picture_mode_set(&self) -> Vec<u16> {
         let mut favorites = self.favorite_picture_modes.clone();
         favorites.sort_unstable();
@@ -198,16 +210,23 @@ pub fn load() -> AppSettings {
     let Some(path) = settings_file() else {
         return AppSettings::default();
     };
-    fs::read_to_string(path)
+    let loaded = fs::read_to_string(path)
         .ok()
         .and_then(|data| serde_json::from_str::<AppSettings>(&data).ok())
-        .unwrap_or_default()
+        .unwrap_or_default();
+    let normalized = loaded.clone().normalized();
+    if serde_json::to_string(&loaded).ok() != serde_json::to_string(&normalized).ok() {
+        if let Err(error) = save(&normalized) {
+            log!("[APP] cannot save normalized settings: {error}");
+        }
+    }
+    normalized
 }
 
 pub fn save(settings: &AppSettings) -> io::Result<()> {
     let path = settings_file().ok_or_else(|| io::Error::other("no configuration directory"))?;
     ensure_parent_dir(&path)?;
-    let data = serde_json::to_string_pretty(settings)?;
+    let data = serde_json::to_string_pretty(&settings.clone().normalized())?;
     fs::write(path, data)
 }
 

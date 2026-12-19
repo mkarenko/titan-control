@@ -103,6 +103,7 @@ use rows::{Action, DynText, Kind};
 
 pub mod prefs;
 pub mod rows;
+pub mod auto_brightness;
 
 // ───────────────────────────── metrics at 96 DPI ─────────────────────────────
 
@@ -486,6 +487,7 @@ pub struct Window {
     applying: bool,
     dpi: u32,
     last_slider_send: Option<(u8, Instant)>,
+    curve_drag: Option<usize>,
 }
 
 impl Window {
@@ -739,6 +741,7 @@ fn create_shell(app: &mut App) -> Window {
         applying: false,
         dpi,
         last_slider_send: None,
+        curve_drag: None,
     };
     if hwnd.is_null() {
         crate::log::write(format_args!("[UI] cannot create the settings window: {}", win::last_error()));
@@ -1087,6 +1090,10 @@ fn theme_children(window: &Window) {
 }
 
 fn build_page(app: &mut App, window: &mut Window, page: usize, spec: &rows::Page) {
+    if spec.title == "Auto Brightness" {
+        auto_brightness::build(app, window, page);
+        return;
+    }
     let lang = app.lang;
     let dpi = window.dpi;
     let scale = |value: i32| win::scaled(value, dpi);
@@ -3731,6 +3738,10 @@ fn draw_owner_item(window: &mut Window, item: &DRAWITEMSTRUCT) {
     let hwnd = item.hwndItem;
     let key = hwnd as isize;
 
+    if item.CtlID == auto_brightness::ID_CURVE_GRAPH as u32 {
+        auto_brightness::draw_graph(window, item);
+        return;
+    }
     if hwnd == window.search_clear {
         draw_search_clear_button(window, item);
         return;
@@ -4611,6 +4622,14 @@ pub unsafe extern "system" fn settings_proc(hwnd: HWND, message: u32, wparam: WP
             1
         }
         WM_COMMAND => {
+            if auto_brightness::handle_command(
+                app,
+                lparam as HWND,
+                (wparam & 0xFFFF) as u16,
+                ((wparam >> 16) & 0xFFFF) as u32,
+            ) {
+                return 0;
+            }
             handle_command(app, lparam as HWND, ((wparam >> 16) & 0xFFFF) as u32);
             0
         }
@@ -4799,6 +4818,14 @@ pub unsafe extern "system" fn page_proc(hwnd: HWND, message: u32, wparam: WPARAM
     let app = unsafe { &mut *raw };
     match message {
         WM_COMMAND => {
+            if auto_brightness::handle_command(
+                app,
+                lparam as HWND,
+                (wparam & 0xFFFF) as u16,
+                ((wparam >> 16) & 0xFFFF) as u32,
+            ) {
+                return 0;
+            }
             handle_command(app, lparam as HWND, ((wparam >> 16) & 0xFFFF) as u32);
             0
         }
@@ -4870,6 +4897,20 @@ pub unsafe extern "system" fn page_proc(hwnd: HWND, message: u32, wparam: WPARAM
                 }
                 SetBkColor(wparam as _, palette.card);
                 SetBkMode(wparam as _, TRANSPARENT as i32);
+                brush_card as LRESULT
+            }
+        }
+        WM_CTLCOLOREDIT => {
+            let palette = app
+                .window
+                .as_ref()
+                .map(|w| w.palette)
+                .unwrap_or_else(|| palette_for(app.settings.theme));
+            let (brush_card, _) = cached_brushes(&palette);
+            unsafe {
+                SetTextColor(wparam as _, palette.text);
+                SetBkColor(wparam as _, palette.card);
+                SetBkMode(wparam as _, OPAQUE as i32);
                 brush_card as LRESULT
             }
         }

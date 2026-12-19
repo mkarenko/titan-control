@@ -36,6 +36,21 @@ windows-sys = { version = "0.61", features = [
     "Win32_UI_WindowsAndMessaging",
 ] }
 
+# COM/WinRT for the laptop's ambient light sensor (`Windows.Devices.Sensors`) and its built-in display (WMI).
+windows = { version = "0.61", features = [
+    "Devices_Sensors",
+    "Foundation",
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_System_Com",
+    "Win32_System_Com_StructuredStorage",
+    "Win32_System_Ole",
+    "Win32_System_Rpc",
+    "Win32_System_Variant",
+    "Win32_System_WinRT",
+    "Win32_System_Wmi",
+] }
+
 [build-dependencies]
 winresource = "0.1"
 

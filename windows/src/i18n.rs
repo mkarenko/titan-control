@@ -1,52 +1,116 @@
 //! Translations.
 //!
 //! The user interface sources are Polish, like the Linux application's Blueprint files: a text is looked up in the
-//! Polish → English dictionary and returned unchanged for Polish. Languages without a dictionary use English, which
-//! matches the Linux application (only English and Polish are translated there too).
+//! Polish → English dictionary below and returned unchanged for Polish. Every other language starts from that English
+//! text and looks it up in the tables the Linux application uses (`src/lang/<code>.tsv`, one `English<TAB>translation`
+//! per line); a text without a line there stays in English.
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+use std::collections::HashMap;
+use std::sync::OnceLock;
+
+/// The languages of the Linux application (the 22 of the monitor's OSD).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum AppLang {
     EN,
     PL,
+    DE,
+    ES,
+    FR,
+    UA,
+    IT,
+    PT,
+    PtBr,
+    NL,
+    FI,
+    EL,
+    TR,
+    RU,
+    JA,
+    KO,
+    ZhCn,
+    ZhTw,
+    AR,
+    HI,
+    TH,
+    VI,
 }
 
-/// The language of Windows and of the current user.
+/// A language: id saved in the settings (the same ids as the Linux application), its name in its own language, the
+/// Windows primary language id and its translation table.
+pub struct LangInfo {
+    pub lang: AppLang,
+    pub id: u32,
+    pub native: &'static str,
+    primary: u16,
+    table: &'static str,
+}
+
+/// In the order of the language list in Preferences (alphabetical by English name), like on Linux.
+pub const LANGUAGES: &[LangInfo] = &[
+    LangInfo { lang: AppLang::AR, id: 18, native: "العربية", primary: 0x01, table: include_str!("../../src/lang/ar.tsv") },
+    LangInfo { lang: AppLang::ZhCn, id: 16, native: "简体中文", primary: 0x04, table: include_str!("../../src/lang/zh_CN.tsv") },
+    LangInfo { lang: AppLang::ZhTw, id: 17, native: "繁體中文", primary: 0x04, table: include_str!("../../src/lang/zh_TW.tsv") },
+    LangInfo { lang: AppLang::NL, id: 9, native: "Nederlands", primary: 0x13, table: include_str!("../../src/lang/nl.tsv") },
+    LangInfo { lang: AppLang::EN, id: 0, native: "English", primary: 0x09, table: "" },
+    LangInfo { lang: AppLang::FI, id: 10, native: "Suomi", primary: 0x0B, table: include_str!("../../src/lang/fi.tsv") },
+    LangInfo { lang: AppLang::FR, id: 4, native: "Français", primary: 0x0C, table: include_str!("../../src/lang/fr.tsv") },
+    LangInfo { lang: AppLang::DE, id: 2, native: "Deutsch", primary: 0x07, table: include_str!("../../src/lang/de.tsv") },
+    LangInfo { lang: AppLang::EL, id: 11, native: "Ελληνικά", primary: 0x08, table: include_str!("../../src/lang/el.tsv") },
+    LangInfo { lang: AppLang::HI, id: 19, native: "हिन्दी", primary: 0x39, table: include_str!("../../src/lang/hi.tsv") },
+    LangInfo { lang: AppLang::IT, id: 6, native: "Italiano", primary: 0x10, table: include_str!("../../src/lang/it.tsv") },
+    LangInfo { lang: AppLang::JA, id: 14, native: "日本語", primary: 0x11, table: include_str!("../../src/lang/ja.tsv") },
+    LangInfo { lang: AppLang::KO, id: 15, native: "한국어", primary: 0x12, table: include_str!("../../src/lang/ko.tsv") },
+    LangInfo { lang: AppLang::PL, id: 1, native: "Polski", primary: 0x15, table: "" },
+    LangInfo { lang: AppLang::PT, id: 7, native: "Português", primary: 0x16, table: include_str!("../../src/lang/pt.tsv") },
+    LangInfo { lang: AppLang::PtBr, id: 8, native: "Português (Brasil)", primary: 0x16, table: include_str!("../../src/lang/pt_BR.tsv") },
+    LangInfo { lang: AppLang::RU, id: 13, native: "Русский", primary: 0x19, table: include_str!("../../src/lang/ru.tsv") },
+    LangInfo { lang: AppLang::ES, id: 3, native: "Español", primary: 0x0A, table: include_str!("../../src/lang/es.tsv") },
+    LangInfo { lang: AppLang::TH, id: 20, native: "ไทย", primary: 0x1E, table: include_str!("../../src/lang/th.tsv") },
+    LangInfo { lang: AppLang::TR, id: 12, native: "Türkçe", primary: 0x1F, table: include_str!("../../src/lang/tr.tsv") },
+    LangInfo { lang: AppLang::UA, id: 5, native: "Українська", primary: 0x22, table: include_str!("../../src/lang/uk.tsv") },
+    LangInfo { lang: AppLang::VI, id: 21, native: "Tiếng Việt", primary: 0x2A, table: include_str!("../../src/lang/vi.tsv") },
+];
+
+fn info(lang: AppLang) -> &'static LangInfo {
+    LANGUAGES.iter().find(|info| info.lang == lang).expect("every language is in LANGUAGES")
+}
+
+/// The language of the Windows user interface; English when the app has no such language.
 pub fn detect_system_lang() -> AppLang {
-    if system_is_polish() { AppLang::PL } else { AppLang::EN }
+    lang_for_langid(unsafe { user_ui_language() })
 }
 
-fn system_is_polish() -> bool {
-    use windows_sys::Win32::Globalization::GetUserDefaultUILanguage;
-    // 0x0415 = Polish (Poland).
-    let _ = GetUserDefaultUILanguage;
-    let locale = std::env::var("LANG").unwrap_or_default();
-    if locale.to_ascii_lowercase().starts_with("pl") {
-        return true;
+/// Language for a Windows LANGID: the primary language in the low 10 bits, the sublanguage above them.
+fn lang_for_langid(langid: u16) -> AppLang {
+    let (primary, sub) = (langid & 0x03FF, langid >> 10);
+    match (primary, sub) {
+        // Chinese: Taiwan, Hong Kong and Macau use the traditional script.
+        (0x04, 0x01 | 0x03 | 0x05) => AppLang::ZhTw,
+        (0x04, _) => AppLang::ZhCn,
+        // Portuguese: sublanguage 1 is Brazil.
+        (0x16, 0x01) => AppLang::PtBr,
+        (0x16, _) => AppLang::PT,
+        _ => LANGUAGES.iter().find(|info| info.primary == primary).map_or(AppLang::EN, |info| info.lang),
     }
-    unsafe { primary_language() == 0x15 }
 }
 
 /// LANGID of the user interface language, read through `kernel32!GetUserDefaultUILanguage`.
-unsafe fn primary_language() -> u16 {
+unsafe fn user_ui_language() -> u16 {
     #[link(name = "kernel32")]
     unsafe extern "system" {
         fn GetUserDefaultUILanguage() -> u16;
     }
-    unsafe { GetUserDefaultUILanguage() & 0x03FF }
+    unsafe { GetUserDefaultUILanguage() }
 }
 
+/// Id saved in the settings for a language.
 pub fn lang_index(lang: &AppLang) -> u32 {
-    match lang {
-        AppLang::EN => 0,
-        AppLang::PL => 1,
-    }
+    info(*lang).id
 }
 
+/// Language of a saved id; English for an unknown id.
 pub fn lang_from_index(index: u32) -> AppLang {
-    match index {
-        1 => AppLang::PL,
-        _ => AppLang::EN,
-    }
+    LANGUAGES.iter().find(|info| info.id == index).map_or(AppLang::EN, |info| info.lang)
 }
 
 /// Translation of a Polish source text.
@@ -54,11 +118,32 @@ pub fn tr(lang: &AppLang, source: &str) -> String {
     match lang {
         AppLang::PL => source.to_string(),
         AppLang::EN => english(source).unwrap_or(source).to_string(),
+        other => {
+            let english = english(source).unwrap_or(source);
+            translated(*other, english).unwrap_or(english).to_string()
+        }
     }
 }
 
 fn english(source: &str) -> Option<&'static str> {
     PL_EN.iter().find(|(pl, _)| *pl == source).map(|(_, en)| *en)
+}
+
+type Table = HashMap<&'static str, &'static str>;
+
+/// Translation of an English text from the language's table (read once).
+fn translated(lang: AppLang, english: &str) -> Option<&'static str> {
+    static TABLES: OnceLock<HashMap<AppLang, Table>> = OnceLock::new();
+    let tables = TABLES.get_or_init(|| LANGUAGES.iter().map(|info| (info.lang, parse_table(info.table))).collect());
+    tables.get(&lang)?.get(english).copied()
+}
+
+fn parse_table(text: &'static str) -> Table {
+    text.lines()
+        .filter(|line| !line.starts_with('#'))
+        .filter_map(|line| line.split_once('\t'))
+        .filter(|(_, translation)| !translation.is_empty())
+        .collect()
 }
 
 /// Polish source → English. The first part is the dictionary of the Linux user interface
@@ -321,6 +406,15 @@ const PL_EN: &[(&str, &str)] = &[
     ("Wybrany profil zostanie usunięty.", "The selected profile will be deleted."),
     ("Nowy profil", "New profile"),
     ("Nazwa profilu", "Profile name"),
+    // ── Profiles with an input switch, linked displays, automatic brightness (from the Linux scenes) ──
+    ("Przełącz wejście na końcu", "Switch the input at the end"),
+    ("Bez zmiany", "No change"),
+    ("Zapisane profile", "Saved profiles"),
+    ("Jasność automatyczna", "Automatic brightness"),
+    ("Jasność monitora i połączonych ekranów dopasowuje się do oświetlenia pokoju. Ręczna zmiana suwakiem działa do następnej zmiany oświetlenia", "The brightness of the monitor and of the linked displays follows the light in the room. A change made with the slider lasts until the light changes again"),
+    ("Połączone ekrany", "Linked displays"),
+    ("Suwak jasności steruje też zaznaczonymi ekranami", "The brightness slider also controls the selected displays"),
+    ("Wbudowany ekran", "Built-in display"),
     ("Status", "Status"),
     ("Wyłączone", "Off"),
     ("Dodaj aplikacje do listy poniżej", "Add applications to the list below"),
@@ -427,4 +521,38 @@ const PL_EN: &[(&str, &str)] = &[
 /// Formats usage time as `N h M min`, like the Linux application.
 pub fn usage_minutes(minutes: u16) -> String {
     format!("{} h {} min", minutes / 60, minutes % 60)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn languages_have_unique_ids_and_known_windows_ids() {
+        let mut ids: Vec<u32> = LANGUAGES.iter().map(|info| info.id).collect();
+        ids.sort_unstable();
+        ids.dedup();
+        assert_eq!(ids.len(), LANGUAGES.len());
+        assert_eq!(lang_from_index(lang_index(&AppLang::PL)), AppLang::PL);
+        assert_eq!(lang_from_index(999), AppLang::EN);
+        assert_eq!(lang_for_langid(0x0415), AppLang::PL);
+        assert_eq!(lang_for_langid(0x0407), AppLang::DE);
+        assert_eq!(lang_for_langid(0x0416), AppLang::PtBr);
+        assert_eq!(lang_for_langid(0x0816), AppLang::PT);
+        assert_eq!(lang_for_langid(0x0804), AppLang::ZhCn);
+        assert_eq!(lang_for_langid(0x0404), AppLang::ZhTw);
+        assert_eq!(lang_for_langid(0x0C04), AppLang::ZhTw);
+        assert_eq!(lang_for_langid(0x0409), AppLang::EN);
+        assert_eq!(lang_for_langid(0x0436), AppLang::EN);
+    }
+
+    #[test]
+    fn other_languages_go_through_english() {
+        assert_eq!(tr(&AppLang::PL, "Wbudowany ekran"), "Wbudowany ekran");
+        assert_eq!(tr(&AppLang::EN, "Wbudowany ekran"), "Built-in display");
+        let german = tr(&AppLang::DE, "Wbudowany ekran");
+        assert!(!german.is_empty() && german != "Built-in display" && german != "Wbudowany ekran", "{german}");
+        // A text without a translation stays in English.
+        assert_eq!(tr(&AppLang::DE, "Zapisane profile"), "Saved profiles");
+    }
 }

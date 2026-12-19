@@ -32,6 +32,8 @@ enum Command {
     SliderValue(&'static str, u16),
     ChoiceValue(&'static str, usize),
     ToggleShortcut(&'static str),
+    /// A saved profile, applied like from the toolbar (with its input switch).
+    Profile(String),
 }
 
 /// Icon data for the chosen style.
@@ -305,6 +307,29 @@ fn show_menu(app: &mut App) {
         }
     }
 
+    // Saved profiles (the Linux tray lists its scenes the same way); the active one is checked.
+    if !app.settings.profiles.is_empty() && app.connected {
+        unsafe {
+            if !commands.is_empty() {
+                AppendMenuW(menu, MF_SEPARATOR, 0, ptr::null());
+            }
+        }
+        let submenu = unsafe { CreatePopupMenu() };
+        for profile in &app.settings.profiles {
+            let checked = app.settings.active_profile.as_deref().is_some_and(|active| active.eq_ignore_ascii_case(&profile.name));
+            let text = win::wide(&profile.name);
+            unsafe {
+                AppendMenuW(submenu, MF_STRING | if checked { MF_CHECKED } else { 0 }, next_id as usize, text.as_ptr());
+            }
+            next_id += 1;
+            commands.push(Command::Profile(profile.name.clone()));
+        }
+        let text = win::wide(&app.tr("Zapisane profile"));
+        unsafe {
+            AppendMenuW(menu, MF_STRING | MF_POPUP, submenu as usize, text.as_ptr());
+        }
+    }
+
     unsafe {
         if !commands.is_empty() {
             AppendMenuW(menu, MF_SEPARATOR, 0, ptr::null());
@@ -474,6 +499,13 @@ fn run(app: &mut App, command: &Command) {
                 app.set(*code, value);
                 crate::ui::apply_state(app);
                 crate::ui::refresh_availability(app);
+            }
+        }
+        Command::Profile(name) => {
+            if crate::app::apply_profile_by_user(app, Some(name)) {
+                crate::ui::apply_state(app);
+                crate::ui::refresh_availability(app);
+                refresh(app);
             }
         }
         Command::ToggleShortcut(id) => {

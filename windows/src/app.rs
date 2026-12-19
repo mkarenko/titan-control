@@ -22,6 +22,10 @@ pub const TIMER_OUTPUT_RANGE: usize = 2;
 pub const TIMER_TRIM: usize = 3;
 /// Polls the modifier key state while the settings window is open so favorite stars appear on hold.
 pub const TIMER_FAV_KEY: usize = 4;
+/// Switches the input at the end of a profile applied by hand.
+pub const TIMER_PROFILE_INPUT: usize = 5;
+/// The profile's settings go first; the input switch follows after this delay (as on Linux).
+const PROFILE_INPUT_DELAY: u32 = 5_000;
 /// Delay before the working set is trimmed after the start (the startup scan and the first profile read are done).
 const TRIM_DELAY: u32 = 30_000;
 
@@ -196,6 +200,10 @@ pub struct App {
     pub profile_dirty: bool,
     /// Snapshot captured when Auto Profiles switches on an app launch, restored on exit if no Default profile is set.
     pub pre_app_state: Option<(Option<String>, HashMap<u8, u16>)>,
+    /// Input to switch to once the profile applied by hand has been written (`TIMER_PROFILE_INPUT`).
+    pub pending_input: Option<u16>,
+    /// Automatic brightness from the ambient light sensor (see `ambient.rs`).
+    pub ambient: crate::ambient::Ambient,
     pub quit: bool,
 }
 
@@ -294,6 +302,7 @@ impl App {
                 return;
             }
             monitor::VCP_MODE => self.start_profile_load(),
+            monitor::VCP_BRIGHTNESS => crate::linked::follow(self, value),
             _ => {}
         }
         self.local_change(code, value);
@@ -638,6 +647,17 @@ pub fn handle_timer(app: &mut App, timer: usize) {
         TIMER_FAV_KEY => {
             ui::poll_favorites_key(app);
         }
+        TIMER_PROFILE_INPUT => {
+            unsafe {
+                windows_sys::Win32::UI::WindowsAndMessaging::KillTimer(app.host, TIMER_PROFILE_INPUT);
+            }
+            if let Some(input) = app.pending_input.take() {
+                log!("[PROFILE] switching the input to {input}");
+                app.set(monitor::VCP_INPUT_SELECT, input);
+                ui::apply_state(app);
+            }
+        }
+        crate::ambient::TIMER_AMBIENT => crate::ambient::tick(app),
         _ => {}
     }
 }
@@ -878,6 +898,26 @@ fn apply_auto_event(app: &mut App, event: Option<crate::auto_hdr::AutoEvent>) {
     }
 }
 
+/// A profile chosen by the user (toolbar or tray): its settings, then its input switch, if it has one.
+pub fn apply_profile_by_user(app: &mut App, name: Option<&str>) -> bool {
+    use windows_sys::Win32::UI::WindowsAndMessaging::{KillTimer, SetTimer};
+    app.pending_input = None;
+    unsafe {
+        KillTimer(app.host, TIMER_PROFILE_INPUT);
+    }
+    if !select_profile(app, name) {
+        return false;
+    }
+    let input = name.and_then(|name| app.settings.profiles.iter().find(|p| p.name.eq_ignore_ascii_case(name))?.input);
+    if let Some(input) = input {
+        app.pending_input = Some(input);
+        unsafe {
+            SetTimer(app.host, TIMER_PROFILE_INPUT, PROFILE_INPUT_DELAY, None);
+        }
+    }
+    true
+}
+
 /// Applies a saved named profile immediately to the monitor, skipping unchanged settings.
 pub fn select_profile(app: &mut App, name: Option<&str>) -> bool {
     let Some(target_name) = name else {
@@ -939,6 +979,7 @@ pub fn save_active_profile(app: &mut App) -> bool {
         app.settings.profiles.push(crate::settings::MonitorProfile {
             name: active,
             values: snapshot,
+            input: None,
         });
     }
     app.profile_dirty = false;
@@ -948,7 +989,7 @@ pub fn save_active_profile(app: &mut App) -> bool {
 }
 
 /// Saves current monitor settings under a new (or updated) profile name and selects it.
-pub fn create_profile(app: &mut App, name: String) -> bool {
+pub fn create_profile(app: &mut App, name: String, input: Option<u16>) -> bool {
     let trimmed = name.trim().to_string();
     if trimmed.is_empty() {
         return false;
@@ -962,10 +1003,12 @@ pub fn create_profile(app: &mut App, name: String) -> bool {
     {
         existing.name = trimmed.clone();
         existing.values = snapshot;
+        existing.input = input;
     } else {
         app.settings.profiles.push(crate::settings::MonitorProfile {
             name: trimmed.clone(),
             values: snapshot,
+            input,
         });
     }
     app.settings.active_profile = Some(trimmed);

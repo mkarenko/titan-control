@@ -58,10 +58,13 @@ with Titan Army.
 - **Linked displays and automatic brightness (laptops):** the brightness slider can also drive the built-in display of
   the laptop (*Monitor → Linked displays*, through systemd-logind, no root needed), and the brightness of both can
   follow the laptop's ambient light sensor (*Monitor → Automatic brightness*, needs `iio-sensor-proxy`).
+- **Monitor light sensor:** the monitor's own ambient light sensor is a separate OSD feature; it is not the laptop
+  sensor used by *Automatic brightness*.
 - **Tray menu:** up to 5 favorite picture modes (star next to the mode) and 5 favorite settings. Hold Ctrl (or the
   key chosen in Preferences) to show the stars next to the settings.
 - **Model aware:** the models of the P275M* series are recognised from the monitor's EDID name, and
-  only what the model has is shown (DyDs, RGB lighting, USB settings, light sensor); see the [FAQ](FAQ.md).
+  only what the model has is shown (DyDs, RGB lighting, USB settings, DDC light-sensor switch where supported); see
+  the [FAQ](FAQ.md).
 - **Stays in sync with the OSD:** changes made with the monitor's buttons appear in the app within a few seconds,
   and after the computer wakes up from sleep, or the monitor comes back from another input, everything is read from
   the monitor again.

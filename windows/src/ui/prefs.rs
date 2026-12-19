@@ -61,17 +61,28 @@ const ID_PROFILE_NAME_OK: u16 = 241;
 const ID_PROFILE_INPUT: u16 = 242;
 
 const MARGIN: i32 = 16;
-const LABEL_WIDTH: i32 = 250;
+const LABEL_WIDTH: i32 = 300;
 const CONTROL_WIDTH: i32 = 190;
 const ROW_HEIGHT: i32 = 32;
+// Outer dialog dimensions include a small allowance for the Win32 frame. The title-bar X closes these dialogs,
+// so there is no duplicate bottom Close button and the content ends at the last actual control.
+const DIALOG_FRAME_X: i32 = 16;
+const DIALOG_FRAME_Y: i32 = 32;
+const PREFERENCES_CONTENT_BOTTOM: i32 = 238;
+const ABOUT_CONTENT_BOTTOM: i32 = 204;
+const PREFERENCES_WIDTH: i32 = MARGIN + LABEL_WIDTH + 12 + CONTROL_WIDTH + MARGIN + DIALOG_FRAME_X;
+const PREFERENCES_BASE_HEIGHT: i32 = PREFERENCES_CONTENT_BOTTOM + MARGIN + DIALOG_FRAME_Y;
+const ABOUT_WIDTH: i32 = MARGIN + 220 + MARGIN + DIALOG_FRAME_X;
+const ABOUT_HEIGHT: i32 = ABOUT_CONTENT_BOTTOM + MARGIN + DIALOG_FRAME_Y;
 
 /// Opens the preferences as a modal dialog.
 pub fn open(app: &mut App) {
-    run_modal(
+    run_modal_sized(
         app,
         "TitanPreferences",
         "Preferencje",
-        520 + ROW_HEIGHT * optional_rows(),
+        preferences_height(),
+        PREFERENCES_WIDTH,
         |app, hwnd, dpi| build_preferences(app, hwnd, dpi),
         preferences_proc,
     );
@@ -84,9 +95,64 @@ fn optional_rows() -> i32 {
     i32::from(crate::ambient::available()) + if panels > 0 { panels + 1 } else { 0 }
 }
 
+fn preferences_height() -> i32 {
+    PREFERENCES_BASE_HEIGHT + ROW_HEIGHT * optional_rows()
+}
+
+/// Rebuilds an open Preferences dialog after asynchronous hardware discovery. The optional laptop rows and the
+/// dialog height are computed when the dialog is built, so an early open would otherwise miss them until reopened.
+pub fn refresh(app: &mut App) {
+    let hwnd = PREFS_WINDOW.with(|cell| *cell.borrow());
+    if hwnd.is_null() || unsafe { IsWindow(hwnd) == 0 } {
+        return;
+    }
+    let dpi = win::dpi_of(hwnd);
+    let width = win::scaled(PREFERENCES_WIDTH, dpi);
+    let height = win::scaled(preferences_height(), dpi);
+    let (screen_width, screen_height) = win::screen_size();
+    let old_tooltip = PREFS_TOOLTIP.with(|cell| {
+        let old = *cell.borrow();
+        *cell.borrow_mut() = ptr::null_mut();
+        old
+    });
+    unsafe {
+        if !old_tooltip.is_null() && IsWindow(old_tooltip) != 0 {
+            DestroyWindow(old_tooltip);
+        }
+        SetWindowPos(
+            hwnd,
+            ptr::null_mut(),
+            (screen_width - width).max(0) / 2,
+            (screen_height - height).max(0) / 2,
+            width,
+            height,
+            SWP_NOZORDER | SWP_NOACTIVATE,
+        );
+        let mut child = GetWindow(hwnd, GW_CHILD);
+        while !child.is_null() {
+            let next = GetWindow(child, GW_HWNDNEXT);
+            DestroyWindow(child);
+            child = next;
+        }
+    }
+    build_preferences(app, hwnd, dpi);
+    theme_dialog_children(hwnd, app.dark());
+    unsafe {
+        InvalidateRect(hwnd, ptr::null(), 1);
+    }
+}
+
 /// Opens the "About" dialog.
 pub fn about(app: &mut App) {
-    run_modal(app, "TitanAbout", "O programie", 420, |app, hwnd, dpi| build_about(app, hwnd, dpi), about_proc);
+    run_modal_sized(
+        app,
+        "TitanAbout",
+        "O programie",
+        ABOUT_HEIGHT,
+        ABOUT_WIDTH,
+        |app, hwnd, dpi| build_about(app, hwnd, dpi),
+        about_proc,
+    );
     rebuild_main_window(app);
 }
 
@@ -138,6 +204,18 @@ type Builder = fn(&mut App, HWND, u32);
 type Proc = unsafe extern "system" fn(HWND, u32, WPARAM, LPARAM) -> LRESULT;
 
 fn run_modal(app: &mut App, class: &str, title: &str, height: i32, build: Builder, proc_: Proc) {
+    run_modal_sized(app, class, title, height, 580, build, proc_);
+}
+
+fn run_modal_sized(
+    app: &mut App,
+    class: &str,
+    title: &str,
+    height: i32,
+    width: i32,
+    build: Builder,
+    proc_: Proc,
+) {
     let owner = app.dialog_owner();
     let instance = unsafe { GetModuleHandleW(ptr::null()) };
     let class_name = win::wide(class);
@@ -152,7 +230,7 @@ fn run_modal(app: &mut App, class: &str, title: &str, height: i32, build: Builde
     }
 
     let dpi = win::system_dpi();
-    let width = win::scaled(580, dpi);
+    let width = win::scaled(width, dpi);
     let dialog_height = win::scaled(height, dpi);
     let (screen_width, screen_height) = win::screen_size();
     let title = win::wide(&app.tr(title));
@@ -219,6 +297,7 @@ fn run_modal(app: &mut App, class: &str, title: &str, height: i32, build: Builde
 }
 
 fn build_preferences(app: &mut App, hwnd: HWND, dpi: u32) {
+    PREFS_WINDOW.with(|cell| *cell.borrow_mut() = hwnd);
     let lang = app.lang;
     let scale = |value: i32| win::scaled(value, dpi);
     let label_width = scale(LABEL_WIDTH);
@@ -368,11 +447,11 @@ fn build_preferences(app: &mut App, hwnd: HWND, dpi: u32) {
 
     if crate::ambient::available() {
         y += scale(ROW_HEIGHT);
-        let check = add_check(&app.tr("Jasność automatyczna"), app.settings.auto_brightness, ID_AUTO_BRIGHTNESS, y);
+        let check = add_check(&app.tr("Jasność automatyczna laptopa"), app.settings.auto_brightness, ID_AUTO_BRIGHTNESS, y);
         add_dialog_tooltip(
             tooltip,
             check,
-            &app.tr("Jasność monitora i połączonych ekranów dopasowuje się do oświetlenia pokoju. Ręczna zmiana suwakiem działa do następnej zmiany oświetlenia"),
+            &app.tr("To ustawienie używa wyłącznie czujnika światła laptopa. Czujnik światła samego monitora włącza się osobno w jego OSD; niezawodnego sterowania przez DDC/CI nie ma. Ręczna jasność może zostać nadpisana przez automatykę monitora"),
         );
     }
     let panels = crate::linked::panels();
@@ -392,24 +471,6 @@ fn build_preferences(app: &mut App, hwnd: HWND, dpi: u32) {
         }
     }
 
-    // Close button.
-    unsafe {
-        let button = CreateWindowExW(
-            0,
-            win::wide("BUTTON").as_ptr(),
-            win::wide(&app.tr("Zamknij")).as_ptr(),
-            WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_DEFPUSHBUTTON,
-            scale(MARGIN),
-            y + scale(ROW_HEIGHT + 8),
-            scale(110),
-            scale(28),
-            hwnd,
-            ID_CLOSE as usize as *mut c_void,
-            GetModuleHandleW(ptr::null()),
-            ptr::null_mut(),
-        );
-        SendMessageW(button, WM_SETFONT, app.font as usize, 1);
-    }
     let _ = lang;
 }
 
@@ -472,21 +533,6 @@ fn build_about(app: &mut App, hwnd: HWND, dpi: u32) {
             SendMessageW(button, WM_SETFONT, app.font as usize, 1);
             y += scale(32);
         }
-        let close = CreateWindowExW(
-            0,
-            win::wide("BUTTON").as_ptr(),
-            win::wide(&app.tr("Zamknij")).as_ptr(),
-            WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_DEFPUSHBUTTON,
-            scale(MARGIN),
-            y + scale(8),
-            scale(110),
-            scale(28),
-            hwnd,
-            ID_CLOSE as usize as *mut c_void,
-            GetModuleHandleW(ptr::null()),
-            ptr::null_mut(),
-        );
-        SendMessageW(close, WM_SETFONT, app.font as usize, 1);
     }
 }
 
@@ -630,9 +676,22 @@ fn handle_command(app: &mut App, hwnd: HWND, id: u16, notification: u32) {
 }
 
 fn close_modal(app: &App, hwnd: HWND) {
-    PREFS_TOOLTIP.with(|cell| *cell.borrow_mut() = ptr::null_mut());
+    let old_tooltip = PREFS_TOOLTIP.with(|cell| {
+        let old = *cell.borrow();
+        *cell.borrow_mut() = ptr::null_mut();
+        old
+    });
+    PREFS_WINDOW.with(|cell| {
+        let is_preferences = *cell.borrow() == hwnd;
+        if is_preferences {
+            *cell.borrow_mut() = ptr::null_mut();
+        }
+    });
     let owner = app.dialog_owner();
     unsafe {
+        if !old_tooltip.is_null() && IsWindow(old_tooltip) != 0 {
+            DestroyWindow(old_tooltip);
+        }
         // Re-enable the owner before destroying the modal popup so Windows hands focus directly back to it
         // without flashing an unrelated window behind the app.
         if !owner.is_null() {
@@ -749,6 +808,7 @@ thread_local! {
     /// Background brush of the dialogs (`(color, HBRUSH)`), updated automatically if the theme changes.
     static DLG_BRUSH: std::cell::RefCell<Option<(u32, windows_sys::Win32::Graphics::Gdi::HBRUSH)>> = const { std::cell::RefCell::new(None) };
     static PREFS_TOOLTIP: std::cell::RefCell<HWND> = const { std::cell::RefCell::new(ptr::null_mut()) };
+    static PREFS_WINDOW: std::cell::RefCell<HWND> = const { std::cell::RefCell::new(ptr::null_mut()) };
     static PICKER_ALL: std::cell::RefCell<Vec<crate::auto_hdr::DiscoveredApp>> = const { std::cell::RefCell::new(Vec::new()) };
     static PICKER_FILTERED: std::cell::RefCell<Vec<usize>> = const { std::cell::RefCell::new(Vec::new()) };
 }

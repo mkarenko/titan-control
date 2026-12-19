@@ -122,16 +122,21 @@ Two Windows-specific hardening measures came out of testing against the monitor:
 | Scenes: saved profiles, optionally ending with an input switch (only when applied by hand, never by Auto Profiles) | yes |
 | Preferences: language (the 22 of the Linux build), theme, tray icon style, autostart, start minimized, favourites key | yes; texts that only the Windows build shows stay in English outside Polish |
 | Linked displays: the brightness slider also sets the laptop's built-in display | yes, through WMI (`WmiMonitorBrightnessMethods`); only shown on a laptop |
-| Automatic brightness from the laptop's ambient light sensor | yes, through `Windows.Devices.Sensors.LightSensor`; only shown when a sensor exists |
+| Laptop automatic brightness (the laptop's ambient light sensor) | yes, through `Windows.Devices.Sensors.LightSensor`; only shown when a sensor exists |
 | Favourite stars next to rows, up to five per group | yes |
 | Single instance | yes (named mutex instead of D-Bus) |
 | OSD change detection | on window open and on Refresh, see below |
 
 ### What the monitor itself supports over DDC
 
-The code-level limits are the same as on Linux and documented in [`docs/p275mv_plus.md`](../p275mv_plus.md): the light
-sensor, the "brightness mode", the screen mode registers, the VMW-only modes (DyDs/ULL Pulse, 3D scene, shortcuts) and
-CEC cannot be controlled over DDC/CI on this firmware, on any operating system.
+The code-level limits are the same as on Linux and documented in [`docs/p275mv_plus.md`](../p275mv_plus.md): the
+"brightness mode", the screen mode registers, the VMW-only modes (DyDs/ULL Pulse, 3D scene, shortcuts) and CEC cannot
+be controlled over DDC/CI on this firmware, on any operating system.
+
+The P275MV PLUS also has its own ambient light sensor. It is enabled and disabled in the monitor OSD. A read-only
+DDC/CI probe did not find a reliable on/off state register: `DA` is unsupported or unstable, while `02` and `52` only
+report OSD and brightness changes. The **Laptop automatic brightness** option above refers only to the laptop's
+sensor; if no laptop sensor is found, that option is hidden and does not mean that the monitor has no sensor.
 
 ## Limitations and differences
 

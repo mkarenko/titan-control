@@ -53,6 +53,8 @@ pub const WM_AUTO_HDR_FOREGROUND: u32 = WM_APP + 5;
 pub const WM_AUTO_HDR_EXIT: u32 = WM_APP + 6;
 /// The ambient light sensor was found (posted by the `ambient` thread).
 pub const WM_AMBIENT_READY: u32 = WM_APP + 7;
+/// The built-in display list was found (posted by the `linked` thread).
+pub const WM_LINKED_READY: u32 = WM_APP + 8;
 
 const HOST_CLASS: &str = "TitanControlHost";
 const MUTEX_NAME: &str = "Local\\TitanControl-single-instance";
@@ -158,7 +160,7 @@ fn main() {
     app::sync_autostart(app);
     // Linked displays (the laptop's built-in display) and the ambient light sensor are looked for in the background.
     linked::sync(app);
-    linked::start();
+    linked::start(app);
     ambient::start(app);
     app::schedule_trim(app);
     // `--minimized` starts in the tray; the autostart entry passes it.
@@ -352,6 +354,11 @@ unsafe extern "system" fn host_proc(hwnd: HWND, message: u32, wparam: WPARAM, lp
         }
         WM_AMBIENT_READY => {
             ambient::sync_timer(app);
+            ui::prefs::refresh(app);
+            0
+        }
+        WM_LINKED_READY => {
+            ui::prefs::refresh(app);
             0
         }
         WM_HOTKEY => {

@@ -23,6 +23,7 @@ use windows_sys::Win32::UI::WindowsAndMessaging::{
 };
 
 use crate::{
+    i18n::{self, AppLang},
     settings::{self, AutoProfileApp},
     win,
 };
@@ -134,9 +135,6 @@ const ERROR_SUCCESS_CODE: i32 = 0;
 const ERROR_INSUFFICIENT_BUFFER_CODE: i32 = 122;
 const ERROR_NOT_SUPPORTED_CODE: i32 = 50;
 const ERROR_INVALID_PARAMETER_CODE: i32 = 87;
-const DISPLAYCONFIG_MODE_INFO_TYPE_SOURCE: u32 = 1;
-const DISPLAYCONFIG_PATH_MODE_IDX_INVALID: u32 = 0xFFFF_FFFF;
-
 const DC_GET_SOURCE_NAME: i32 = 1;
 const DC_GET_TARGET_NAME: i32 = 2;
 const DC_GET_ADVANCED_COLOR_INFO: i32 = 9;
@@ -336,25 +334,6 @@ fn is_target_titan(adapter_id: Luid, target_id: u32) -> bool {
     f_up.contains("P275MV") || p_up.contains("LHC907D")
 }
 
-fn is_hdr_supported(path: &DisplayConfigPathInfo) -> bool {
-    try_get_hdr_state(path.target_info.adapter_id, path.target_info.id)
-        .is_some_and(|(supported, _, _)| supported)
-}
-
-fn is_primary_path(path: &DisplayConfigPathInfo, modes: &[DisplayConfigModeInfo]) -> bool {
-    let idx = path.source_info.mode_info_idx;
-    if idx == DISPLAYCONFIG_PATH_MODE_IDX_INVALID || idx as usize >= modes.len() {
-        return false;
-    }
-    let mode = &modes[idx as usize];
-    if mode.info_type != DISPLAYCONFIG_MODE_INFO_TYPE_SOURCE {
-        return false;
-    }
-    let pos_x = (mode.union_words[1] >> 32) as i32;
-    let pos_y = (mode.union_words[2] & 0xFFFF_FFFF) as i32;
-    pos_x == 0 && pos_y == 0
-}
-
 fn try_get_hdr_state(adapter_id: Luid, target_id: u32) -> Option<(bool, bool, bool)> {
     let api_mode = HDR_API_MODE.load(Ordering::Relaxed);
     if api_mode != 0 {
@@ -399,55 +378,65 @@ fn try_get_hdr_state(adapter_id: Luid, target_id: u32) -> Option<(bool, bool, bo
     Some((supported, enabled, false))
 }
 
+type TargetKey = (u32, i32, u32);
+
+struct PathMatch {
+    source_name: String,
+    target_key: TargetKey,
+    titan: bool,
+}
+
+/// Selects only the intended Titan target. A connector can be renumbered by Windows, so Titan paths are a fallback,
+/// but another HDR-capable monitor is never a fallback. If multiple physical targets match, selection fails closed.
+fn select_path_matches(matches: &[PathMatch], connector: Option<&str>) -> Vec<usize> {
+    let titan: Vec<usize> = matches
+        .iter()
+        .enumerate()
+        .filter(|(_, path)| path.titan)
+        .map(|(index, _)| index)
+        .collect();
+    let candidates = if let Some(conn) = connector.filter(|connector| !connector.is_empty()) {
+        let by_conn: Vec<usize> = matches
+            .iter()
+            .enumerate()
+            .filter(|(_, path)| path.titan && path.source_name.eq_ignore_ascii_case(conn))
+            .map(|(index, _)| index)
+            .collect();
+        if by_conn.is_empty() { titan } else { by_conn }
+    } else {
+        titan
+    };
+    let Some(&first) = candidates.first() else {
+        return Vec::new();
+    };
+    let target = matches[first].target_key;
+    if candidates.iter().any(|&index| matches[index].target_key != target) {
+        return Vec::new();
+    }
+    candidates
+}
+
 fn matching_paths<'a>(
     paths: &'a [DisplayConfigPathInfo],
-    modes: &[DisplayConfigModeInfo],
+    _modes: &[DisplayConfigModeInfo],
     connector: Option<&str>,
 ) -> Vec<&'a DisplayConfigPathInfo> {
-    if let Some(conn) = connector.filter(|c| !c.is_empty()) {
-        let by_conn: Vec<_> = paths
-            .iter()
-            .filter(|p| source_gdi_name(p).eq_ignore_ascii_case(conn))
-            .collect();
-        // Trust the GDI connector name only when it still points to our monitor (or supports HDR);
-        // Windows may swap `\\.\DISPLAY1`/`\\.\DISPLAY2` after sleep/reconnect before DDC re-binds.
-        let conn_is_titan = by_conn
-            .iter()
-            .any(|p| is_target_titan(p.target_info.adapter_id, p.target_info.id));
-        if conn_is_titan {
-            return by_conn;
-        }
-        let titan_paths: Vec<_> = paths
-            .iter()
-            .filter(|p| is_target_titan(p.target_info.adapter_id, p.target_info.id))
-            .collect();
-        if !titan_paths.is_empty() {
-            return titan_paths;
-        }
-        if by_conn.iter().any(|p| is_hdr_supported(p)) {
-            return by_conn;
-        }
-    } else {
-        let titan_paths: Vec<_> = paths
-            .iter()
-            .filter(|p| is_target_titan(p.target_info.adapter_id, p.target_info.id))
-            .collect();
-        if !titan_paths.is_empty() {
-            return titan_paths;
-        }
-    }
-    let by_primary: Vec<_> = paths
+    let matches: Vec<PathMatch> = paths
         .iter()
-        .filter(|p| is_primary_path(p, modes) && is_hdr_supported(p))
+        .map(|path| PathMatch {
+            source_name: source_gdi_name(path),
+            target_key: (
+                path.target_info.adapter_id.low_part,
+                path.target_info.adapter_id.high_part,
+                path.target_info.id,
+            ),
+            titan: is_target_titan(path.target_info.adapter_id, path.target_info.id),
+        })
         .collect();
-    if !by_primary.is_empty() {
-        return by_primary;
-    }
-    let by_hdr: Vec<_> = paths.iter().filter(|p| is_hdr_supported(p)).collect();
-    if !by_hdr.is_empty() {
-        return by_hdr;
-    }
-    paths.iter().collect()
+    select_path_matches(&matches, connector)
+        .into_iter()
+        .map(|index| &paths[index])
+        .collect()
 }
 
 /// Queries whether HDR is supported and currently enabled on the target monitor.
@@ -465,6 +454,7 @@ pub fn query_hdr(connector: Option<&str>) -> Option<(bool, bool)> {
 pub fn set_hdr(connector: Option<&str>, enable: bool) -> Result<(), String> {
     let (paths, modes) = query_active_paths().map_err(|rc| format!("QueryDisplayConfig failed ({rc})"))?;
     let mut switched_any = false;
+    let mut already_in_state = false;
     let mut last_error = None;
     let mut seen_targets = HashSet::new();
 
@@ -486,7 +476,8 @@ pub fn set_hdr(connector: Option<&str>, enable: bool) -> Result<(), String> {
             continue;
         }
         if current_enabled == enable {
-            return Ok(());
+            already_in_state = true;
+            continue;
         }
         let rc = if use_new_api {
             let pkt = DisplayConfigSetHdrState {
@@ -521,8 +512,10 @@ pub fn set_hdr(connector: Option<&str>, enable: bool) -> Result<(), String> {
     if switched_any {
         broadcast_display_change();
         Ok(())
+    } else if already_in_state {
+        Ok(())
     } else {
-        Err(last_error.unwrap_or_else(|| "No active HDR-capable display found".to_string()))
+        Err(last_error.unwrap_or_else(|| "No unique Titan target display found".to_string()))
     }
 }
 
@@ -1235,15 +1228,15 @@ fn read_reg_string(root: HKEY, subkey: Option<&str>, value_name: Option<&str>) -
 }
 
 /// Opens a native Windows file chooser dialog filtered to `.exe` files.
-pub fn browse_exe(owner: HWND, title: &str) -> Option<(String, String, String)> {
+pub fn browse_exe(owner: HWND, title: &str, lang: AppLang) -> Option<(String, String, String)> {
     const OFN_FILEMUSTEXIST: u32 = 0x0000_1000;
     const OFN_PATHMUSTEXIST: u32 = 0x0000_0800;
     const OFN_NOCHANGEDIR: u32 = 0x0000_0008;
 
     let mut file_buf = vec![0u16; 1024];
-    let filter: Vec<u16> = "Executables (*.exe)\0*.exe\0All files (*.*)\0*.*\0\0"
-        .encode_utf16()
-        .collect();
+    let executables = i18n::tr(&lang, "Programy (*.exe)");
+    let all_files = i18n::tr(&lang, "Wszystkie pliki (*.*)");
+    let filter: Vec<u16> = format!("{executables}\0*.exe\0{all_files}\0*.*\0\0").encode_utf16().collect();
     let title_w = win::wide(title);
     let mut ofn: OpenFileNameW = unsafe { mem::zeroed() };
     ofn.l_struct_size = mem::size_of::<OpenFileNameW>() as u32;
@@ -1276,6 +1269,51 @@ pub fn browse_exe(owner: HWND, title: &str) -> Option<(String, String, String)> 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn path_match(source: &str, target: u32, titan: bool) -> PathMatch {
+        PathMatch {
+            source_name: source.to_string(),
+            target_key: (0, 0, target),
+            titan,
+        }
+    }
+
+    #[test]
+    fn hdr_selection_never_falls_back_to_another_monitor() {
+        let matches = vec![
+            path_match("DISPLAY1", 1, false),
+            path_match("DISPLAY1", 2, true),
+            path_match("DISPLAY2", 3, true),
+        ];
+        assert_eq!(select_path_matches(&matches, Some("DISPLAY1")), vec![1]);
+        assert_eq!(select_path_matches(&matches, Some("DISPLAY2")), vec![2]);
+        assert!(select_path_matches(&matches, Some("DISPLAY3")).is_empty());
+
+        let only_other = vec![path_match("DISPLAY1", 1, false)];
+        assert!(select_path_matches(&only_other, Some("DISPLAY1")).is_empty());
+        assert!(select_path_matches(&only_other, None).is_empty());
+
+        let renumbered = vec![
+            path_match("DISPLAY1", 1, false),
+            path_match("DISPLAY2", 2, true),
+        ];
+        assert_eq!(select_path_matches(&renumbered, Some("DISPLAY1")), vec![1]);
+    }
+
+    #[test]
+    fn hdr_selection_allows_only_one_physical_target() {
+        let multiple_targets = vec![
+            path_match("DISPLAY1", 1, true),
+            path_match("DISPLAY2", 2, true),
+        ];
+        assert!(select_path_matches(&multiple_targets, None).is_empty());
+
+        let duplicate_paths = vec![
+            path_match("DISPLAY1", 1, true),
+            path_match("DISPLAY2", 1, true),
+        ];
+        assert_eq!(select_path_matches(&duplicate_paths, None), vec![0, 1]);
+    }
 
     #[test]
     fn abi_struct_sizes_match_windows_displayconfig() {

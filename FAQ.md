@@ -30,7 +30,7 @@ The app recognises the model from the name in the monitor's EDID (shown in *Moni
 only what that model has. The EDID of the P275MV PLUS and of its Enhanced version carries the same name, `P275MV PLUS`,
 so both are treated as one model. An unknown monitor keeps every setting.
 
-| Model | Panel, zones | Mode | HDR | DyDs | RGB lighting | Light sensor | USB hub / USB-C |
+| Model | Panel, zones | Mode | HDR | DyDs | RGB lighting | Light sensor (DDC) | USB hub / USB-C |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | P275MV | Fast IPS QD Mini LED, 576 | 4K 160 Hz | 1200 nits | no | no | no | yes (65 W) |
 | P275MV-A | IPS QD Mini LED, 1152 | 4K 144 Hz / FHD 288 Hz | HDR1000 | yes | no | **yes** | no |
@@ -41,26 +41,29 @@ so both are treated as one model. An unknown monitor keeps every setting.
 | P275MS+ | Fast IPS QD Mini LED, 1152 | WQHD 320 Hz | HDR1000 | yes | yes | **yes** | no |
 
 What the app does with it: it hides DyDs (and the DyDs picture modes), the Lighting page and the USB settings on
-the models that do not have them, and shows a **Light sensor** switch on the models that have a sensor. `?` means
-unknown: nothing is hidden. The table comes from the manufacturer's and retailers' pages and reviews (October 2026)
+the models that do not have them, and shows a **Light sensor (DDC)** switch only on models with a DDC-controllable
+sensor. `?` means unknown: nothing is hidden. The table comes from the manufacturer's and retailers' pages and
+reviews (October 2026)
 and from the owner's notes. It is **not verified on the other models**, so a wrong row only costs a hidden setting:
 choose another model in *Information* to get it back, and please tell us (or edit `src/models.rs`) if a row is wrong.
 
-The **light sensor switch** writes code `DA` (the code the manufacturer's tool uses) and has never been tried on a
-model that has the sensor; the P275MV PLUS has no sensor and ignores it.
+The **light sensor switch** writes code `DA` (the code the manufacturer's tool uses). The P275MV PLUS has an ambient
+light sensor, but this firmware does not provide a reliable DDC/CI switch or state read for it; use the monitor OSD.
 
 Basic MCCS settings such as brightness and contrast work on most monitors.
 
 ## Why is there no light sensor switch?
 
-The firmware does not offer it over DDC/CI.
+The firmware does not offer a reliable DDC/CI switch or state read for it.
 
 - The manufacturer's Windows tool (VIEW MORE WIDGET 1.0.2.8) has a Light Sensor page that writes VCP `DA`. On this
   monitor `DA` is an empty register and writes do nothing, so the tool hides the page too.
 - About 120 unused codes were also tried; none switched the sensor.
+- A read-only probe on the P275MV PLUS did not find a stable on/off state in `DA`; `02` and `52` only reported OSD
+  and brightness changes.
 
-The sensor can only be turned on and off in the OSD. While it is on, the brightness the app shows follows the
-sensor.
+The sensor can only be turned on and off in the OSD. While it is on, brightness may follow the sensor; a manual
+brightness write can be temporary and may be overridden by the monitor's automation.
 
 ## What can only be changed in the OSD?
 

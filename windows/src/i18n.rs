@@ -133,6 +133,11 @@ type Table = HashMap<&'static str, &'static str>;
 
 /// Translation of an English text from the language's table (read once).
 fn translated(lang: AppLang, english: &str) -> Option<&'static str> {
+    if lang == AppLang::RU {
+        if let Some(entry) = RU_WINDOWS.iter().find(|(key, _)| *key == english) {
+            return Some(entry.1);
+        }
+    }
     static TABLES: OnceLock<HashMap<AppLang, Table>> = OnceLock::new();
     let tables = TABLES.get_or_init(|| LANGUAGES.iter().map(|info| (info.lang, parse_table(info.table))).collect());
     tables.get(&lang)?.get(english).copied()
@@ -393,11 +398,14 @@ const PL_EN: &[(&str, &str)] = &[
     ("Sterowanie monitorem przez DDC/CI (dxva2). Menu programu:", "Monitor control over DDC/CI (dxva2). Application menu:"),
     ("Szukaj...", "Search..."),
     ("Brak pasujących ustawień", "No matching settings"),
+    ("Programy (*.exe)", "Executables (*.exe)"),
+    ("Wszystkie pliki (*.*)", "All files (*.*)"),
     // ── Auto Profiles & Saved Profiles ──
     ("Auto Profiles", "Auto Profiles"),
     ("Włącz Auto Profiles", "Enable Auto Profiles"),
     ("Domyślny profil", "Default profile"),
     ("Poprzednie ustawienia", "Previous settings"),
+    ("HDR włączony dla:", "HDR enabled for:"),
     ("HDR", "HDR"),
     ("(Brak profilu)", "(No profile)"),
     ("Zapisz", "Save"),
@@ -411,7 +419,15 @@ const PL_EN: &[(&str, &str)] = &[
     ("Bez zmiany", "No change"),
     ("Zapisane profile", "Saved profiles"),
     ("Jasność automatyczna", "Automatic brightness"),
-    ("Jasność monitora i połączonych ekranów dopasowuje się do oświetlenia pokoju. Ręczna zmiana suwakiem działa do następnej zmiany oświetlenia", "The brightness of the monitor and of the linked displays follows the light in the room. A change made with the slider lasts until the light changes again"),
+    ("Jasność automatyczna laptopa", "Laptop automatic brightness"),
+    ("Auto Brightness", "Auto Brightness"),
+    ("Włącz jasność według czasu", "Enable time-based brightness"),
+    ("Punkty krzywej", "Curve points"),
+    ("Punkt", "Point"),
+    ("Czas (GG:MM)", "Time (HH:MM)"),
+    ("Jasność (%)", "Brightness (%)"),
+    ("Jasność monitora i połączonych ekranów dopasowuje się do czujnika światła laptopa. Ręczna zmiana suwakiem działa do następnej zmiany oświetlenia", "The brightness of the monitor and of the linked displays follows the laptop's ambient light sensor. A change made with the slider lasts until the next significant light change"),
+    ("To ustawienie używa wyłącznie czujnika światła laptopa. Czujnik światła samego monitora włącza się osobno w jego OSD; niezawodnego sterowania przez DDC/CI nie ma. Ręczna jasność może zostać nadpisana przez automatykę monitora", "This setting uses only the laptop's ambient light sensor. The monitor's own light sensor is enabled separately in its OSD; reliable control over DDC/CI is not available. Manual brightness changes may be overridden by the monitor's automation"),
     ("Połączone ekrany", "Linked displays"),
     ("Suwak jasności steruje też zaznaczonymi ekranami", "The brightness slider also controls the selected displays"),
     ("Wbudowany ekran", "Built-in display"),
@@ -425,7 +441,7 @@ const PL_EN: &[(&str, &str)] = &[
     ("Znajdź...", "Browse..."),
     ("Dodaj plik .exe", "Add .exe file"),
     ("Wybierz plik wykonywalny (.exe)", "Select executable (.exe)"),
-    ("Usuń", "Remove"),
+    ("Usuń", "Delete"),
     ("Dodaj", "Add"),
     ("Filtruj listę...", "Filter list..."),
     ("Brak wykrytych aplikacji", "No applications found"),
@@ -516,11 +532,136 @@ const PL_EN: &[(&str, &str)] = &[
         "Skraca czas wybudzania monitora ze stanu czuwania kosztem nieco wyższego poboru mocy w spoczynku",
         "Speeds up monitor wake-up from standby at the cost of slightly higher standby power draw",
     ),
+    ("Podłącz monitor P275MV PLUS i uruchom program ponownie.", "Connect the P275MV PLUS monitor and restart the application."),
 ];
 
-/// Formats usage time as `N h M min`, like the Linux application.
-pub fn usage_minutes(minutes: u16) -> String {
-    format!("{} h {} min", minutes / 60, minutes % 60)
+// Windows-only strings and Russian overrides. Keep these out of src/lang/*.tsv: the Linux tests require every
+// language table to have exactly the same keys, while most of these texts do not exist in the Linux UI at all.
+const RU_WINDOWS: &[(&str, &str)] = &[
+    ("Colorful (Breathe and Plain Water only)", "Разноцветный (только «Дыхание» и «Чистая вода»)"),
+    ("Colorful Water effect only", "Только для эффекта «Разноцветная вода»"),
+    ("Star – color only · Colorful Pearls – no settings", "«Звезда» — только цвет · «Разноцветные жемчужины» — без настроек"),
+    ("(No profile)", "(Нет профиля)"),
+    ("Active:", "Активно:"),
+    ("Add", "Добавить"),
+    ("Add .exe file", "Добавить файл .exe"),
+    ("Add applications to the list below", "Добавьте приложения в список ниже"),
+    ("Apply", "Применить"),
+    ("Auto Profiles", "Автопрофили"),
+    ("Browse...", "Обзор..."),
+    ("Close", "Закрыть"),
+    ("Default profile", "Профиль по умолчанию"),
+    ("Delete profile?", "Удалить профиль?"),
+    ("Display mode change failed", "Не удалось изменить режим экрана"),
+    ("Enable Auto Profiles", "Включить автопрофили"),
+    ("Filter list...", "Фильтр списка..."),
+    ("Gaming", "Игры"),
+    ("Game", "Игра"),
+    ("Hindi", "Хинди"),
+    ("Locate applications", "Найти приложения"),
+    ("Lvl 1", "Ур. 1"),
+    ("Lvl 2", "Ур. 2"),
+    ("Lvl 3", "Ур. 3"),
+    ("Model", "Модель"),
+    ("Monitor control over DDC/CI (dxva2). Application menu:", "Управление монитором через DDC/CI (dxva2). Меню программы:"),
+    ("Monitor not found", "Монитор не найден"),
+    ("Monitor ready", "Монитор готов"),
+    ("Monitor settings read", "Настройки монитора прочитаны"),
+    ("Monitored applications", "Отслеживаемые приложения"),
+    ("Monitoring active (waiting for an application)", "Мониторинг активен (ожидание приложения)"),
+    ("Movie", "Фильм"),
+    ("New", "Новый"),
+    ("New profile", "Новый профиль"),
+    ("No applications found", "Приложения не найдены"),
+    ("No applications were found.", "Приложения не найдены."),
+    ("No matching settings", "Нет подходящих настроек"),
+    ("Previous settings", "Предыдущие настройки"),
+    ("Profile name", "Название профиля"),
+    ("Quick Boot", "Быстрый запуск"),
+    ("Refresh", "Обновить"),
+    ("Remove", "Удалить"),
+    ("Save log", "Сохранить журнал"),
+    ("Saved profiles", "Сохранённые профили"),
+    ("Scaling is set in Windows (Settings → System → Display); the application only shows the value", "Масштабирование настраивается в Windows (Параметры → Система → Дисплей); приложение только показывает значение"),
+    ("Search...", "Поиск..."),
+    ("Select executable (.exe)", "Выбор исполняемого файла (.exe)"),
+    ("Start with Windows", "Запускать с Windows"),
+    ("Status", "Состояние"),
+    ("The monitor did not accept the value; the value it reports was set", "Монитор не принял значение; установлено значение, о котором сообщил монитор"),
+    ("The selected profile will be deleted.", "Выбранный профиль будет удалён."),
+    ("Version", "Версия"),
+    ("Auto 1", "Авто 1"),
+    ("Auto 2", "Авто 2"),
+    ("Med", "Средний"),
+    ("Smooth", "Плавный"),
+    ("Top Speed", "Максимальная скорость"),
+    ("Wide", "Широкий"),
+    ("User 1", "Пользователь 1"),
+    ("User 2", "Пользователь 2"),
+    ("User 3", "Пользователь 3"),
+    ("Buy me a coffee", "Поддержать проект"),
+    ("HDR enabled for:", "HDR включён для:"),
+    ("Connect the P275MV PLUS monitor and restart the application.", "Подключите монитор P275MV PLUS и перезапустите программу."),
+    ("Executables (*.exe)", "Исполняемые файлы (*.exe)"),
+    ("All files (*.*)", "Все файлы (*.*)"),
+    ("S Curve", "S-образная кривая"),
+    ("DyDs/ULL FPS", "DyDs/ULL FPS — режим FPS"),
+    ("DyDs/LD", "DyDs/LD — локальное затемнение"),
+    ("h", "ч"),
+    ("min", "мин"),
+    ("The brightness of the monitor and of the linked displays follows the laptop's ambient light sensor. A change made with the slider lasts until the next significant light change", "Яркость монитора и связанных экранов определяется датчиком освещённости ноутбука. Ручное изменение ползунком действует до следующего существенного изменения освещения"),
+    ("Laptop automatic brightness", "Автояркость от датчика ноутбука"),
+    ("Auto Brightness", "Автояркость"),
+    ("Enable time-based brightness", "Включить яркость по времени"),
+    ("Curve points", "Точки кривой"),
+    ("Point", "Точка"),
+    ("Time (HH:MM)", "Время (ЧЧ:ММ)"),
+    ("Brightness (%)", "Яркость (%)"),
+    ("This setting uses only the laptop's ambient light sensor. The monitor's own light sensor is enabled separately in its OSD; reliable control over DDC/CI is not available. Manual brightness changes may be overridden by the monitor's automation", "Настройка использует только датчик освещённости ноутбука. Датчик самого монитора включается отдельно в его OSD; надёжного управления им через DDC/CI нет. Ручная яркость может быть переопределена автоматикой монитора"),
+    ("Breathe", "Дыхание"),
+    ("Flicker", "Мерцание"),
+    ("Plain Water", "Чистая вода"),
+    ("Star", "Звезда"),
+    ("Colorful Pearls", "Разноцветные жемчужины"),
+    ("Colorful Water", "Разноцветная вода"),
+    ("RTS Mode", "Режим RTS"),
+    ("FPS Mode", "Режим FPS"),
+    ("MOBA Mode", "Режим MOBA"),
+    ("Movie Mode", "Режим фильма"),
+    ("Reading Mode", "Режим чтения"),
+    ("Night Mode", "Ночной режим"),
+    ("Eye Care Mode", "Режим заботы о глазах"),
+    ("Mac View Mode", "Режим Mac View"),
+    ("E-Book Mode", "Режим E-Book"),
+    ("sRGB Mode", "Режим sRGB"),
+    ("AdobeRGB Mode", "Режим AdobeRGB"),
+    ("DCI-P3 Mode", "Режим DCI-P3"),
+    ("Preset picture modes: Standard, DyDs/ULL FPS (backlight-strobing blur reduction for FPS), DyDs/LD (local dimming tuning for MOBA/AAA), genre modes, and color-space clamps (sRGB, AdobeRGB, DCI-P3)", "Готовые режимы изображения: Стандартный, DyDs/ULL FPS (уменьшение размытия стробированием подсветки в FPS), DyDs/LD (настройка локального затемнения для MOBA/AAA), игровые режимы и цветовые пространства (sRGB, AdobeRGB, DCI-P3)"),
+    ("Default uses factory preset values for the mode; Custom unlocks manual edits to brightness, contrast, gamma, and colors", "По умолчанию используются заводские настройки режима; Пользовательский позволяет вручную менять яркость, контрастность, гамму и цвета"),
+    ("Dynamic Contrast Ratio — automatically adjusts backlight to scene brightness (locks manual brightness, contrast, Shadow Balance, and local dimming)", "Динамическая контрастность — автоматически регулирует подсветку в зависимости от яркости сцены (блокирует ручные яркость, контрастность, Shadow Balance и локальное затемнение)"),
+    ("Filters short-wavelength blue light (0–4) to reduce eye strain", "Фильтрует синий свет короткой длины волны (0–4), уменьшая усталость глаз"),
+    ("Luminance tone curve (1.8–2.6); S Curve boosts shadow depth and highlight punch", "Кривая тонов яркости (1.8–2.6); S Curve усиливает глубину теней и яркость светлых участков"),
+    ("Automatically boosts color vibrancy (1–10); while active, manual 6-axis Saturation sliders are locked", "Автоматически усиливает насыщенность и сочность цветов (1–10); при работе ручные ползунки насыщенности по 6 осям заблокированы"),
+    ("Enhances local contrast and micro-detail crispness across dark and bright regions (0–5)", "Усиливает локальную контрастность и чёткость мелких деталей в тёмных и светлых областях (0–5)"),
+    ("Black Equalizer (0–100) — lifts dark shadow detail to spot enemies without blowing out bright areas", "Black Equalizer (0–100) — раскрывает детали в тёмных тенях, помогая замечать противников, не пересвечивая светлые участки"),
+    ("Super Resolution (0–5) — sharpens edges and reconstructs fine detail on softer or lower-resolution content", "Super Resolution (0–5) — повышает чёткость краёв и восстанавливает мелкие детали на мягком или низкоразрешённом контенте"),
+    ("Smart dark-scene booster: Lvl 1–2 stay active permanently, while Auto 1–2 engage automatically only in dark scenes", "Умное повышение яркости тёмных сцен: уровни 1–2 работают постоянно, а Авто 1–2 включаются автоматически только в очень тёмных сценах"),
+    ("Dynamic Overdrive — speeds up pixel response time to reduce motion blur/ghosting; higher levels trade slight overshoot for speed", "Dynamic Overdrive — ускоряет время отклика пикселей, уменьшая размытие и следы движения; более высокие уровни дают небольшой перелёт ради скорости"),
+    ("Controls the 1,152-zone Mini-LED FALD backlight for deep blacks and high contrast (locks DCR; disabled by DyDs ULL)", "Управляет подсветкой Mini-LED FALD с 1152 зонами для глубокой чёрной области и высокой контрастности (блокирует DCR; отключается при DyDs ULL)"),
+    ("Reduces glowing halos/blooming around bright objects on dark backgrounds. Available only with local dimming enabled", "Уменьшает светящиеся ореолы и bloom вокруг ярких объектов на тёмном фоне. Доступно только при включённом локальном затемнении"),
+    ("Dynamic Display motion clarity (DyDs): Low–High tune dynamic backlight response, while ULL-1..3 enable Ultra-Low Latency backlight strobing (BFI), turning off Local Dimming", "Dynamic Display — чёткость движения (DyDs): Low–High настраивают реакцию динамической подсветки, а ULL-1..3 включают стробирование подсветки Ultra-Low Latency (BFI) с отключением локального затемнения"),
+    ("White balance: factory presets (Warm/Natural/Cold) or customizable User 1–3 slots, which unlock the R/G/B sliders below", "Баланс белого: заводские пресеты (Warm/Natural/Cold) или настраиваемые профили User 1–3, открывающие ползунки R/G/B ниже"),
+    ("Variable Refresh Rate (VRR / FreeSync / G-Sync Compatible) — syncs monitor refresh rate to GPU FPS to eliminate screen tearing", "Variable Refresh Rate (VRR / FreeSync / G-Sync Compatible) — синхронизирует частоту обновления монитора с FPS видеокарты и устраняет разрывы изображения"),
+    ("Switches between the full 27\" display (4K up to 160 Hz) and a smaller 25\" esports area (paired with FHD up to 320 Hz)", "Переключает между полным экраном 27\" (4K до 160 Гц) и уменьшенной игровой областью 25\" (с FHD до 320 Гц)"),
+    ("Inset sniper scope (GAME+) — magnifies the center aim area in a dedicated corner window without obstructing your full view", "Вставной прицел снайпера (GAME+) — увеличивает центральную область прицеливания в отдельном угловом окне, не закрывая общий обзор"),
+    ("Signal quantization levels: Full (0–255 for PC), Limited (16–235 for consoles/video players), or Auto", "Уровни квантования сигнала: Полный (0–255 для ПК), Ограниченный (16–235 для консолей и видео) или Авто"),
+    ("Eco power mode limiting maximum backlight brightness and power draw (Lvl 1 / Lvl 2)", "Эко-режим питания, ограничивающий максимальную яркость подсветки и энергопотребление (ур. 1 / ур. 2)"),
+    ("Speeds up monitor wake-up from standby at the cost of slightly higher standby power draw", "Ускоряет выход монитора из спящего режима ценой немного большего энергопотребления в спящем режиме"),
+];
+
+/// Formats usage time in the selected language.
+pub fn usage_minutes(lang: &AppLang, minutes: u16) -> String {
+    format!("{} {} {} {}", minutes / 60, tr(lang, "h"), minutes % 60, tr(lang, "min"))
 }
 
 #[cfg(test)]
@@ -554,5 +695,57 @@ mod tests {
         assert!(!german.is_empty() && german != "Built-in display" && german != "Wbudowany ekran", "{german}");
         // A text without a translation stays in English.
         assert_eq!(tr(&AppLang::DE, "Zapisane profile"), "Saved profiles");
+    }
+
+    #[test]
+    fn russian_covers_the_windows_dictionary() {
+        let missing: Vec<_> = PL_EN
+            .iter()
+            .map(|(_, english)| *english)
+            .filter(|english| *english != "Titan Control")
+            .filter(|english| translated(AppLang::RU, english).is_none())
+            .collect();
+        assert!(missing.is_empty(), "missing Russian translations: {missing:?}");
+    }
+
+    #[test]
+    fn russian_windows_controls_are_translated() {
+        for (source, expected) in [
+            ("Nowy", "Новый"),
+            ("Usuń", "Удалить"),
+            ("Zapisane profile", "Сохранённые профили"),
+            ("Gaming", "Игры"),
+            ("Auto Profiles", "Автопрофили"),
+            ("Game", "Игра"),
+            ("Movie", "Фильм"),
+            ("HDR włączony dla:", "HDR включён для:"),
+            ("Low Blue Light", "Фильтр синего света"),
+            ("Color Enhance", "Улучшение цвета"),
+            ("CR Enhance", "Улучшение контраста"),
+            ("Shadow Balance", "Баланс теней"),
+            ("Super Res", "Суперразрешение"),
+            ("Night Vision", "Ночное видение"),
+            ("Dynamic OD", "Динамический OD"),
+            ("Halo Control", "Управление ореолом"),
+            ("S Curve", "S-образная кривая"),
+            ("DyDs/ULL FPS", "DyDs/ULL FPS — режим FPS"),
+            ("DyDs/LD", "DyDs/LD — локальное затемнение"),
+        ] {
+            assert_eq!(tr(&AppLang::RU, source), expected, "{source}");
+        }
+    }
+
+    #[test]
+    fn russian_picture_mode_names_are_localized() {
+        // Protocol and hardware names (HDR, DCR, DyDs, RGB, Adaptive-Sync, USB/HDMI/DisplayPort and Hawkeye
+        // Vision) are intentionally not translated; every picture-mode label has a Russian form.
+        for name in crate::monitor::PICTURE_MODE_NAMES {
+            assert_ne!(tr(&AppLang::RU, name), name, "{name}");
+        }
+    }
+
+    #[test]
+    fn russian_usage_units_are_translated() {
+        assert_eq!(usage_minutes(&AppLang::RU, 65), "1 ч 5 мин");
     }
 }

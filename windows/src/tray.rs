@@ -185,12 +185,13 @@ fn show_menu(app: &mut App) {
     let active = app.get(monitor::VCP_MODE).and_then(monitor::picture_mode_from_vcp).map(|(mode, _)| mode as u16);
     for mode in &favorites {
         if let Some(name) = monitor::PICTURE_MODE_NAMES.get(*mode as usize) {
+            let name = app.tr(name);
             let checked = active == Some(*mode);
             add(
                 app,
                 &mut commands,
                 menu,
-                name,
+                &name,
                 Command::FavoriteMode(*mode),
                 MF_STRING | if checked { MF_CHECKED } else { 0 },
             );
@@ -392,31 +393,31 @@ fn shortcut_label(app: &App, id: &str) -> String {
         "brightness" => app.tr("Jasność"),
         "contrast" => app.tr("Kontrast"),
         "sharpness" => app.tr("Ostrość"),
-        "low_blue_light" => "Low Blue Light".to_string(),
-        "dcr" => "DCR".to_string(),
-        "hdr" => "HDR".to_string(),
+        "low_blue_light" => app.tr("Low Blue Light"),
+        "dcr" => app.tr("DCR"),
+        "hdr" => app.tr("HDR"),
         "local_dimming" => app.tr("Lokalne przyciemnianie"),
-        "color_enhance" => "Color Enhance".to_string(),
-        "cr_enhance" => "CR Enhance".to_string(),
-        "shadow_balance" => "Shadow Balance".to_string(),
-        "super_res" => "Super Res".to_string(),
-        "halo_control" => "Halo Control".to_string(),
+        "color_enhance" => app.tr("Color Enhance"),
+        "cr_enhance" => app.tr("CR Enhance"),
+        "shadow_balance" => app.tr("Shadow Balance"),
+        "super_res" => app.tr("Super Res"),
+        "halo_control" => app.tr("Halo Control"),
         "color_temp_profile" => app.tr("Temperatura barwowa"),
         "color_temp_red" => format!("RGB: {}", axis_name("red")),
         "color_temp_green" => format!("RGB: {}", axis_name("green")),
         "color_temp_blue" => format!("RGB: {}", axis_name("blue")),
-        "gamma" => "Gamma".to_string(),
-        "adaptive_sync" => "Adaptive-Sync".to_string(),
-        "dynamic_od" => "Dynamic OD".to_string(),
-        "dyds" => "DyDs".to_string(),
-        "night_vision" => "Night Vision".to_string(),
+        "gamma" => app.tr("Gamma"),
+        "adaptive_sync" => app.tr("Adaptive-Sync"),
+        "dynamic_od" => app.tr("Dynamic OD"),
+        "dyds" => app.tr("DyDs"),
+        "night_vision" => app.tr("Night Vision"),
         "screen_size" => app.tr("Rozmiar ekranu (DualMode)"),
         "fps_counter" => app.tr("Licznik FPS/Hz"),
         "crosshair" => app.tr("Celownik"),
         "stopwatch" => app.tr("Stoper"),
         "game_time" => app.tr("Czas gry"),
         "magnifier" => app.tr("Lupa"),
-        "hawkeye" => "Hawkeye Vision".to_string(),
+        "hawkeye" => app.tr("Hawkeye Vision"),
         _ => {
             if let Some(color) = id.strip_prefix("hue_") {
                 return format!("{}: {}", app.tr("Odcień (Hue)"), axis_name(color));

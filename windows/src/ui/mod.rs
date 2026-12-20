@@ -15,9 +15,9 @@ use std::{
 use windows_sys::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, RECT, WPARAM};
 use windows_sys::Win32::Graphics::Gdi::{
     BeginPaint, BitBlt, CreateCompatibleBitmap, CreateCompatibleDC, CreateFontW, CreatePen, CreateSolidBrush,
-    DeleteDC, DeleteObject, DrawTextW, Ellipse, EndPaint, FillRect, GetStockObject, IntersectClipRect, InvalidateRect,
+    DeleteDC, DeleteObject, DrawTextW, Ellipse, EndPaint, FillRect, GetDC, GetStockObject, IntersectClipRect, InvalidateRect, ReleaseDC,
     LineTo, MoveToEx, RedrawWindow, RoundRect, SelectClipRgn, SelectObject, SetBkColor, SetBkMode, SetTextColor,
-    UpdateWindow, DT_CENTER, DT_END_ELLIPSIS, DT_LEFT, DT_NOPREFIX, DT_SINGLELINE, DT_VCENTER, HBITMAP, HBRUSH, HDC,
+    UpdateWindow, DT_CALCRECT, DT_CENTER, DT_END_ELLIPSIS, DT_LEFT, DT_NOPREFIX, DT_SINGLELINE, DT_VCENTER, HBITMAP, HBRUSH, HDC,
     HFONT, HPEN, NULL_BRUSH, OPAQUE, PAINTSTRUCT, PS_SOLID, RDW_ALLCHILDREN, RDW_ERASE, RDW_FRAME, RDW_INVALIDATE,
     RDW_UPDATENOW, SRCCOPY, TRANSPARENT,
 };
@@ -103,12 +103,13 @@ use rows::{Action, DynText, Kind};
 
 pub mod prefs;
 pub mod rows;
+pub mod auto_brightness;
 
 // ───────────────────────────── metrics at 96 DPI ─────────────────────────────
 
 const MARGIN: i32 = 20;
 const CARD_PAD_X: i32 = 16;
-const LABEL_WIDTH: i32 = 230;
+const LABEL_WIDTH: i32 = 280;
 const ROW_HEIGHT: i32 = 40;
 const HEADER_HEIGHT: i32 = 38;
 const SECTION_HEIGHT: i32 = 36;
@@ -486,6 +487,7 @@ pub struct Window {
     applying: bool,
     dpi: u32,
     last_slider_send: Option<(u8, Instant)>,
+    curve_drag: Option<usize>,
 }
 
 impl Window {
@@ -739,6 +741,7 @@ fn create_shell(app: &mut App) -> Window {
         applying: false,
         dpi,
         last_slider_send: None,
+        curve_drag: None,
     };
     if hwnd.is_null() {
         crate::log::write(format_args!("[UI] cannot create the settings window: {}", win::last_error()));
@@ -1087,6 +1090,10 @@ fn theme_children(window: &Window) {
 }
 
 fn build_page(app: &mut App, window: &mut Window, page: usize, spec: &rows::Page) {
+    if spec.title == "Auto Brightness" {
+        auto_brightness::build(app, window, page);
+        return;
+    }
     let lang = app.lang;
     let dpi = window.dpi;
     let scale = |value: i32| win::scaled(value, dpi);
@@ -1327,13 +1334,13 @@ fn build_page(app: &mut App, window: &mut Window, page: usize, spec: &rows::Page
                 let mut x_cursor = control_x;
                 for option in options.iter() {
                     let translated = tr(&lang, option);
-                    let char_count = translated.chars().count() as i32;
+                    let text_w = button_text_width(window, &translated);
+                    let padding = if count >= 6 { scale(16) } else { scale(22) };
+                    let min_width = if count >= 6 { scale(38) } else { scale(46) };
                     let pill_w = if is_crosshair {
                         scale(36)
-                    } else if count >= 6 {
-                        scale((char_count * 7 + 16).max(38))
                     } else {
-                        scale((char_count * 7 + 22).max(46))
+                        (text_w + padding).max(min_width)
                     };
                     let button = create_owner_button(window, page_window, &translated, window.font);
                     elements.push(Element {
@@ -1418,7 +1425,7 @@ fn build_page(app: &mut App, window: &mut Window, page: usize, spec: &rows::Page
             Kind::PictureMode => {
                 let combo = create_combo(window, page_window);
                 for name in monitor::PICTURE_MODE_NAMES {
-                    add_combo_string(combo, name);
+                    add_combo_string(combo, &tr(&lang, name));
                 }
                 elements.push(Element {
                     window: combo,
@@ -1433,10 +1440,10 @@ fn build_page(app: &mut App, window: &mut Window, page: usize, spec: &rows::Page
             Kind::Variant => {
                 let mut buttons = Vec::new();
                 let mut x_cursor = control_x;
-                let pill_w = scale(96);
                 let gap = scale(6);
                 for option in ["Domyślne", "Własne"] {
                     let translated = tr(&lang, option);
+                    let pill_w = (button_text_width(window, &translated) + scale(28)).max(scale(96));
                     let button = create_owner_button(window, page_window, &translated, window.font);
                     elements.push(Element {
                         window: button,
@@ -1531,7 +1538,7 @@ fn build_page(app: &mut App, window: &mut Window, page: usize, spec: &rows::Page
             Kind::PictureMode => {
                 for name in monitor::PICTURE_MODE_NAMES {
                     search_text.push(' ');
-                    search_text.push_str(name);
+                    search_text.push_str(&tr(&lang, name));
                 }
             }
             _ => {}
@@ -1906,6 +1913,42 @@ fn create_owner_button(window: &mut Window, parent: HWND, text: &str, font: HFON
     }
 }
 
+/// Measures a translated label with the actual UI fonts. Owner-drawn buttons cannot rely on a fixed character count:
+/// Cyrillic labels such as "Пользовательский" are substantially wider than their English equivalents.
+fn button_text_width(window: &Window, text: &str) -> i32 {
+    fn measure(text: &str, font: HFONT) -> i32 {
+        let mut wide = win::wide(text);
+        unsafe {
+            let dc = GetDC(ptr::null_mut());
+            if dc.is_null() {
+                return (text.chars().count() as i32 * 7).max(1);
+            }
+            let old_font = SelectObject(dc, font as _);
+            let mut rect = RECT { left: 0, top: 0, right: 0, bottom: 0 };
+            DrawTextW(
+                dc,
+                wide.as_mut_ptr(),
+                (wide.len().saturating_sub(1)) as i32,
+                &mut rect,
+                DT_LEFT | DT_SINGLELINE | DT_NOPREFIX | DT_CALCRECT,
+            );
+            SelectObject(dc, old_font);
+            ReleaseDC(ptr::null_mut(), dc);
+            (rect.right - rect.left).max(1)
+        }
+    }
+    measure(text, window.font).max(measure(text, window.bold))
+}
+
+fn toolbar_button_width(window: &Window, button: HWND, min_width: i32, dpi: u32) -> i32 {
+    let text_w = window
+        .buttons
+        .get(&(button as isize))
+        .map(|label| button_text_width(window, label))
+        .unwrap_or(0);
+    (text_w + win::scaled(20, dpi)).max(win::scaled(min_width, dpi))
+}
+
 fn create_trackbar(window: &Window, parent: HWND, min: i32, max: i32) -> HWND {
     unsafe {
         let track = CreateWindowExW(
@@ -2011,9 +2054,9 @@ fn layout(window: &mut Window, app: &mut App) {
     unsafe {
         let g = win::scaled(6, dpi);
         let right_margin = width - win::scaled(14, dpi);
-        let del_w = win::scaled(58, dpi);
-        let new_w = win::scaled(54, dpi);
-        let save_w = win::scaled(60, dpi);
+        let del_w = toolbar_button_width(window, window.profile_delete, 58, dpi);
+        let new_w = toolbar_button_width(window, window.profile_new, 54, dpi);
+        let save_w = toolbar_button_width(window, window.profile_save, 60, dpi);
         let combo_w = win::scaled(140, dpi);
         let right_block_w = combo_w + g + save_w + g + new_w + g + del_w;
         let left_start = nav + win::scaled(14, dpi);
@@ -2246,7 +2289,15 @@ fn reflow(window: &mut Window, _app: &mut App) {
             .map(|e| e.x + e.width)
             .max()
             .unwrap_or(base_control_x);
-        let shift_x = (target_control_right - max_right).max(0);
+        // Align the group to the right edge, but never shift it over the fixed row label/star area.
+        let min_left = row
+            .elements
+            .iter()
+            .filter(|e| e.right_aligned)
+            .map(|e| e.x)
+            .min()
+            .unwrap_or(base_control_x);
+        let shift_x = (target_control_right - max_right).max(base_control_x - min_left);
 
         for element in &row.elements {
             let (elem_x, elem_w, should_show) = if Some(element.window) == row.star {
@@ -2630,14 +2681,14 @@ pub fn apply_state(app: &mut App) {
                                 "{} \u{00b7} {} Hz \u{00b7} {}",
                                 info.resolution.replace('x', "\u{00d7}"),
                                 info.hz,
-                                usage_minutes(info.usage_mins)
+                                usage_minutes(&language, info.usage_mins)
                             )
                         })
                         .unwrap_or_else(|| tr(&language, "Łączenie z monitorem…")),
                     DynText::Model => info.as_ref().map(|info| info.name.clone()).unwrap_or_default(),
                     DynText::Usage => info
                         .as_ref()
-                        .map(|info| usage_minutes(info.usage_mins))
+                        .map(|info| usage_minutes(&language, info.usage_mins))
                         .unwrap_or_default(),
                     DynText::AutoHdrStatus => {
                         if !app.settings.auto_profiles_enabled {
@@ -3585,7 +3636,7 @@ fn run_action(app: &mut App, action: Action) {
         }
         Action::AutoHdrBrowse => {
             if let Some((name, process, path)) =
-                crate::auto_hdr::browse_exe(app.dialog_owner(), &app.tr("Wybierz plik wykonywalny (.exe)"))
+                crate::auto_hdr::browse_exe(app.dialog_owner(), &app.tr("Wybierz plik wykonywalny (.exe)"), app.lang)
                 && crate::app::add_auto_hdr_app(app, name, process, Some(path))
             {
                 refresh_auto_profiles_page(app);
@@ -3687,6 +3738,10 @@ fn draw_owner_item(window: &mut Window, item: &DRAWITEMSTRUCT) {
     let hwnd = item.hwndItem;
     let key = hwnd as isize;
 
+    if item.CtlID == auto_brightness::ID_CURVE_GRAPH as u32 {
+        auto_brightness::draw_graph(window, item);
+        return;
+    }
     if hwnd == window.search_clear {
         draw_search_clear_button(window, item);
         return;
@@ -4516,9 +4571,27 @@ pub unsafe extern "system" fn settings_proc(hwnd: HWND, message: u32, wparam: WP
                     SWP_NOZORDER | SWP_NOACTIVATE,
                 );
             }
+            // Element widths include measured text, so rebuild them for the new font/DPI instead of merely
+            // replacing the font handles on the existing controls.
+            let needs_rebuild = app.window.as_ref().is_some_and(|window| {
+                window.is_open() && dpi != 0 && dpi != window.dpi
+            });
+            if needs_rebuild {
+                rebuild_preserving_view(app);
+            }
             if let Some(mut window) = app.window.take() {
-                if window.is_open() && dpi != 0 && dpi != window.dpi {
-                    rescale(&mut window, dpi);
+                if needs_rebuild && window.is_open() {
+                    unsafe {
+                        SetWindowPos(
+                            window.hwnd,
+                            ptr::null_mut(),
+                            suggested.left,
+                            suggested.top,
+                            width,
+                            height,
+                            SWP_NOZORDER | SWP_NOACTIVATE,
+                        );
+                    }
                     layout(&mut window, app);
                 }
                 app.window = Some(window);
@@ -4549,6 +4622,14 @@ pub unsafe extern "system" fn settings_proc(hwnd: HWND, message: u32, wparam: WP
             1
         }
         WM_COMMAND => {
+            if auto_brightness::handle_command(
+                app,
+                lparam as HWND,
+                (wparam & 0xFFFF) as u16,
+                ((wparam >> 16) & 0xFFFF) as u32,
+            ) {
+                return 0;
+            }
             handle_command(app, lparam as HWND, ((wparam >> 16) & 0xFFFF) as u32);
             0
         }
@@ -4737,6 +4818,14 @@ pub unsafe extern "system" fn page_proc(hwnd: HWND, message: u32, wparam: WPARAM
     let app = unsafe { &mut *raw };
     match message {
         WM_COMMAND => {
+            if auto_brightness::handle_command(
+                app,
+                lparam as HWND,
+                (wparam & 0xFFFF) as u16,
+                ((wparam >> 16) & 0xFFFF) as u32,
+            ) {
+                return 0;
+            }
             handle_command(app, lparam as HWND, ((wparam >> 16) & 0xFFFF) as u32);
             0
         }
@@ -4808,6 +4897,20 @@ pub unsafe extern "system" fn page_proc(hwnd: HWND, message: u32, wparam: WPARAM
                 }
                 SetBkColor(wparam as _, palette.card);
                 SetBkMode(wparam as _, TRANSPARENT as i32);
+                brush_card as LRESULT
+            }
+        }
+        WM_CTLCOLOREDIT => {
+            let palette = app
+                .window
+                .as_ref()
+                .map(|w| w.palette)
+                .unwrap_or_else(|| palette_for(app.settings.theme));
+            let (brush_card, _) = cached_brushes(&palette);
+            unsafe {
+                SetTextColor(wparam as _, palette.text);
+                SetBkColor(wparam as _, palette.card);
+                SetBkMode(wparam as _, OPAQUE as i32);
                 brush_card as LRESULT
             }
         }

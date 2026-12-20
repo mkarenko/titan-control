@@ -37,17 +37,27 @@ pub fn panels() -> &'static [String] {
 }
 
 /// Starts the thread that lists the built-in displays and sets their brightness.
-pub fn start() {
+pub fn start(app: &App) {
     let (tx, rx) = mpsc::channel::<u16>();
     if SENDER.set(tx).is_err() {
         return;
     }
+    let host = app.host as isize;
     let _ = std::thread::Builder::new().name("linked".into()).stack_size(256 * 1024).spawn(move || {
+        let notify_ready = || unsafe {
+            windows_sys::Win32::UI::WindowsAndMessaging::PostMessageW(
+                host as windows_sys::Win32::Foundation::HWND,
+                crate::WM_LINKED_READY,
+                0,
+                0,
+            );
+        };
         let wmi = match Wmi::connect() {
             Ok(wmi) => wmi,
             Err(error) => {
                 log!("[LINKED] WMI not available: {error}");
                 let _ = PANELS.set(Vec::new());
+                notify_ready();
                 return;
             }
         };
@@ -57,6 +67,7 @@ pub fn start() {
         });
         log!("[LINKED] built-in displays: {:?}", panels.iter().map(|panel| &panel.name).collect::<Vec<_>>());
         let _ = PANELS.set(panels.iter().map(|panel| panel.name.clone()).collect());
+        notify_ready();
         if panels.is_empty() {
             return;
         }

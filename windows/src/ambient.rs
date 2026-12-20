@@ -119,7 +119,7 @@ pub fn set_enabled(app: &mut App, on: bool) {
 
 /// Runs the step timer exactly while the automation is on and the sensor exists.
 pub fn sync_timer(app: &mut App) {
-    let wanted = app.settings.auto_brightness && available();
+    let wanted = app.settings.auto_brightness && available() && !app.settings.time_brightness_curve.enabled;
     if wanted == app.ambient.timer {
         return;
     }
@@ -135,6 +135,13 @@ pub fn sync_timer(app: &mut App) {
 
 /// A timer step: take a new target when the light changed enough, then move one step towards it.
 pub fn tick(app: &mut App) {
+    if app.settings.time_brightness_curve.enabled {
+        sync_timer(app);
+        return;
+    }
+    if app.brightness_manual_override_active() {
+        return;
+    }
     if !app.settings.auto_brightness {
         sync_timer(app);
         return;

@@ -1,6 +1,6 @@
 //! Application state and the rules between settings.
 
-use std::{collections::HashMap, ffi::c_void, sync::mpsc, time::Instant};
+use std::{collections::HashMap, ffi::c_void, sync::mpsc, time::{Duration, Instant}};
 
 use windows_sys::Win32::Foundation::{HWND, WPARAM};
 use windows_sys::Win32::Graphics::Gdi::HFONT;
@@ -204,6 +204,10 @@ pub struct App {
     pub pending_input: Option<u16>,
     /// Automatic brightness from the ambient light sensor (see `ambient.rs`).
     pub ambient: crate::ambient::Ambient,
+    /// Whether the 15-minute time-curve timer is active.
+    pub time_brightness_timer: bool,
+    /// Manual slider changes temporarily pause automatic brightness writes.
+    pub brightness_manual_override_until: Option<Instant>,
     pub quit: bool,
 }
 
@@ -250,6 +254,11 @@ impl App {
 
     pub fn get(&self, code: u8) -> Option<u16> {
         self.state.get(&code).copied()
+    }
+
+    pub fn brightness_manual_override_active(&self) -> bool {
+        self.brightness_manual_override_until
+            .is_some_and(|until| Instant::now() < until)
     }
 
     /// Sends a setting to the monitor, with the adjustments some settings need.
@@ -302,7 +311,10 @@ impl App {
                 return;
             }
             monitor::VCP_MODE => self.start_profile_load(),
-            monitor::VCP_BRIGHTNESS => crate::linked::follow(self, value),
+            monitor::VCP_BRIGHTNESS => {
+                self.brightness_manual_override_until = Some(Instant::now() + Duration::from_secs(600));
+                crate::linked::follow(self, value);
+            }
             _ => {}
         }
         self.local_change(code, value);
@@ -531,7 +543,7 @@ pub fn refresh_windows_hdr(app: &mut App) {
     } else {
         Some(app.connector.as_str())
     };
-    app.windows_hdr_active = crate::auto_hdr::query_hdr(conn).is_some_and(|(_, on)| on);
+    app.windows_hdr_active = crate::hdr::query_hdr(conn).is_some_and(|(_, on)| on);
 }
 
 // ───────────────────────────── worker messages ─────────────────────────────
@@ -553,6 +565,7 @@ pub fn drain_messages(app: &mut App) {
                 app.apply_values(info.settings.clone());
                 app.info = Some(info);
                 sync_auto_hdr(app);
+                crate::time_brightness::tick(app);
                 ui::apply_state(app);
                 ui::refresh_availability(app);
                 crate::tray::refresh(app);
@@ -607,6 +620,7 @@ pub fn drain_messages(app: &mut App) {
                     app.connector = connector;
                     refresh_modes(app);
                     refresh_windows_hdr(app);
+                    crate::time_brightness::tick(app);
                     if let Some(info) = app.info.as_mut() {
                         info.connector = app.connector.clone();
                     }
@@ -658,6 +672,7 @@ pub fn handle_timer(app: &mut App, timer: usize) {
             }
         }
         crate::ambient::TIMER_AMBIENT => crate::ambient::tick(app),
+        crate::time_brightness::TIMER_TIME_BRIGHTNESS => crate::time_brightness::tick(app),
         _ => {}
     }
 }
@@ -860,7 +875,7 @@ pub fn handle_auto_profile_exit(app: &mut App) {
 
 fn apply_auto_event(app: &mut App, event: Option<crate::auto_hdr::AutoEvent>) {
     match event {
-        Some(crate::auto_hdr::AutoEvent::Activated { profile }) => {
+        Some(crate::auto_hdr::AutoEvent::Activated { profile, auto_hdr }) => {
             refresh_windows_hdr(app);
             if let Some(name) = profile {
                 let prev = app.pre_app_state.is_none().then(|| {
@@ -869,7 +884,7 @@ fn apply_auto_event(app: &mut App, event: Option<crate::auto_hdr::AutoEvent>) {
                         monitor::filter_profile_values(app.state.clone()),
                     )
                 });
-                if select_profile(app, Some(&name))
+                if select_profile_impl(app, Some(&name), auto_hdr)
                     && let Some(prev) = prev
                 {
                     app.pre_app_state = Some(prev);
@@ -920,6 +935,10 @@ pub fn apply_profile_by_user(app: &mut App, name: Option<&str>) -> bool {
 
 /// Applies a saved named profile immediately to the monitor, skipping unchanged settings.
 pub fn select_profile(app: &mut App, name: Option<&str>) -> bool {
+    select_profile_impl(app, name, false)
+}
+
+fn select_profile_impl(app: &mut App, name: Option<&str>, skip_monitor_hdr: bool) -> bool {
     let Some(target_name) = name else {
         app.settings.active_profile = None;
         app.profile_dirty = false;
@@ -936,6 +955,7 @@ pub fn select_profile(app: &mut App, name: Option<&str>) -> bool {
     else {
         return false;
     };
+    let values = monitor::filter_auto_profile_values(values, skip_monitor_hdr);
     app.settings.active_profile = Some(target_name.to_string());
     app.profile_dirty = false;
     app.save_settings();

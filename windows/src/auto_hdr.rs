@@ -3,12 +3,12 @@
 //! via DisplayConfig APIs (`Win11 24H2+` and classic fallback).
 
 use std::{
-    collections::{HashMap, HashSet},
+    collections::HashMap,
     ffi::c_void,
     fs, mem,
     path::{Path, PathBuf},
     ptr,
-    sync::atomic::{AtomicI32, AtomicIsize, Ordering},
+    sync::atomic::{AtomicIsize, Ordering},
 };
 
 use windows_sys::Win32::Foundation::{CloseHandle, HANDLE, HWND, INVALID_HANDLE_VALUE, LPARAM};
@@ -17,12 +17,11 @@ use windows_sys::Win32::System::Registry::{
     HKEY_LOCAL_MACHINE, KEY_QUERY_VALUE, KEY_READ, REG_EXPAND_SZ, REG_NONE, REG_SZ,
 };
 use windows_sys::Win32::System::Threading::{OpenProcess, WaitForSingleObject, PROCESS_QUERY_LIMITED_INFORMATION};
-use windows_sys::Win32::UI::WindowsAndMessaging::{
-    GetSystemMetrics, GetWindowThreadProcessId, PostMessageW, HWND_BROADCAST, SM_CXSCREEN, SM_CYSCREEN,
-    WM_DISPLAYCHANGE,
-};
+use windows_sys::Win32::UI::WindowsAndMessaging::{GetWindowThreadProcessId, PostMessageW};
 
 use crate::{
+    hdr,
+    i18n::{self, AppLang},
     settings::{self, AutoProfileApp},
     win,
 };
@@ -37,7 +36,6 @@ const WINEVENT_SKIPOWNPROCESS: u32 = 0x0002;
 const TH32CS_SNAPPROCESS: u32 = 0x0000_0002;
 
 static HOOK_HOST: AtomicIsize = AtomicIsize::new(0);
-static HDR_API_MODE: AtomicI32 = AtomicI32::new(-1); // -1 unknown, 0 legacy, 1 win11 24h2+
 
 #[link(name = "user32")]
 unsafe extern "system" {
@@ -51,17 +49,6 @@ unsafe extern "system" {
         dw_flags: u32,
     ) -> isize;
     fn UnhookWinEvent(h_win_event_hook: isize) -> i32;
-    fn GetDisplayConfigBufferSizes(flags: u32, num_paths: *mut u32, num_modes: *mut u32) -> i32;
-    fn QueryDisplayConfig(
-        flags: u32,
-        num_paths: *mut u32,
-        paths: *mut DisplayConfigPathInfo,
-        num_modes: *mut u32,
-        modes: *mut DisplayConfigModeInfo,
-        current_topology_id: *mut c_void,
-    ) -> i32;
-    fn DisplayConfigGetDeviceInfo(packet: *mut c_void) -> i32;
-    fn DisplayConfigSetDeviceInfo(packet: *const c_void) -> i32;
 }
 
 #[link(name = "kernel32")]
@@ -127,418 +114,10 @@ struct OpenFileNameW {
     flags_ex: u32,
 }
 
-// ───────────────────────────── DisplayConfig HDR API ─────────────────────────────
-
-const QDC_ONLY_ACTIVE_PATHS: u32 = 0x0000_0002;
-const ERROR_SUCCESS_CODE: i32 = 0;
-const ERROR_INSUFFICIENT_BUFFER_CODE: i32 = 122;
-const ERROR_NOT_SUPPORTED_CODE: i32 = 50;
-const ERROR_INVALID_PARAMETER_CODE: i32 = 87;
-const DISPLAYCONFIG_MODE_INFO_TYPE_SOURCE: u32 = 1;
-const DISPLAYCONFIG_PATH_MODE_IDX_INVALID: u32 = 0xFFFF_FFFF;
-
-const DC_GET_SOURCE_NAME: i32 = 1;
-const DC_GET_TARGET_NAME: i32 = 2;
-const DC_GET_ADVANCED_COLOR_INFO: i32 = 9;
-const DC_SET_ADVANCED_COLOR_STATE: i32 = 10;
-const DC_GET_ADVANCED_COLOR_INFO_2: i32 = 15;
-const DC_SET_HDR_STATE: i32 = 16;
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct Luid {
-    low_part: u32,
-    high_part: i32,
-}
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct DisplayConfigDeviceInfoHeader {
-    kind: i32,
-    size: u32,
-    adapter_id: Luid,
-    id: u32,
-}
-
-#[repr(C)]
-struct DisplayConfigGetAdvancedColorInfo {
-    header: DisplayConfigDeviceInfoHeader,
-    value: u32,
-    color_encoding: i32,
-    bits_per_color_channel: u32,
-}
-
-#[repr(C)]
-struct DisplayConfigGetAdvancedColorInfo2 {
-    header: DisplayConfigDeviceInfoHeader,
-    value: u32,
-    color_encoding: i32,
-    bits_per_color_channel: u32,
-    active_color_mode: i32,
-}
-
-#[repr(C)]
-struct DisplayConfigSetAdvancedColorState {
-    header: DisplayConfigDeviceInfoHeader,
-    enable_advanced_color: u32,
-}
-
-#[repr(C)]
-struct DisplayConfigSetHdrState {
-    header: DisplayConfigDeviceInfoHeader,
-    value: u32,
-}
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct DisplayConfigPathSourceInfo {
-    adapter_id: Luid,
-    id: u32,
-    mode_info_idx: u32,
-    status_flags: u32,
-}
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct DisplayConfigPathTargetInfo {
-    adapter_id: Luid,
-    id: u32,
-    mode_info_idx: u32,
-    output_technology: u32,
-    rotation: u32,
-    scaling: u32,
-    refresh_rate_num: u32,
-    refresh_rate_den: u32,
-    scan_line_ordering: u32,
-    target_available: i32,
-    status_flags: u32,
-}
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct DisplayConfigPathInfo {
-    source_info: DisplayConfigPathSourceInfo,
-    target_info: DisplayConfigPathTargetInfo,
-    flags: u32,
-}
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct DisplayConfigModeInfo {
-    info_type: u32,
-    id: u32,
-    adapter_id: Luid,
-    union_words: [u64; 6],
-}
-
-#[repr(C)]
-struct DisplayConfigSourceDeviceName {
-    header: DisplayConfigDeviceInfoHeader,
-    view_gdi_device_name: [u16; 32],
-}
-
-#[repr(C)]
-struct DisplayConfigTargetDeviceName {
-    header: DisplayConfigDeviceInfoHeader,
-    flags: u32,
-    output_technology: u32,
-    edid_manufacture_id: u16,
-    edid_product_code_id: u16,
-    connector_instance: u32,
-    monitor_friendly_device_name: [u16; 64],
-    monitor_device_path: [u16; 128],
-}
-
-fn is_win11_24h2_or_newer() -> bool {
-    let mut info: windows_sys::Win32::System::SystemInformation::OSVERSIONINFOW = unsafe { mem::zeroed() };
-    info.dwOSVersionInfoSize = mem::size_of_val(&info) as u32;
-    unsafe {
-        if windows_sys::Win32::System::SystemInformation::GetVersionExW(&mut info) != 0 {
-            return info.dwBuildNumber >= 26100;
-        }
-    }
-    true
-}
-
-fn query_active_paths() -> Result<(Vec<DisplayConfigPathInfo>, Vec<DisplayConfigModeInfo>), i32> {
-    let mut last_err = 0;
-    for _ in 0..3 {
-        let mut path_count = 0u32;
-        let mut mode_count = 0u32;
-        let rc = unsafe { GetDisplayConfigBufferSizes(QDC_ONLY_ACTIVE_PATHS, &mut path_count, &mut mode_count) };
-        if rc != ERROR_SUCCESS_CODE {
-            return Err(rc);
-        }
-        let mut paths = vec![unsafe { mem::zeroed::<DisplayConfigPathInfo>() }; path_count as usize];
-        let mut modes = vec![unsafe { mem::zeroed::<DisplayConfigModeInfo>() }; mode_count as usize];
-        let rc = unsafe {
-            QueryDisplayConfig(
-                QDC_ONLY_ACTIVE_PATHS,
-                &mut path_count,
-                paths.as_mut_ptr(),
-                &mut mode_count,
-                modes.as_mut_ptr(),
-                ptr::null_mut(),
-            )
-        };
-        if rc == ERROR_SUCCESS_CODE {
-            paths.truncate(path_count as usize);
-            modes.truncate(mode_count as usize);
-            return Ok((paths, modes));
-        }
-        last_err = rc;
-        if rc != ERROR_INSUFFICIENT_BUFFER_CODE {
-            return Err(rc);
-        }
-    }
-    Err(last_err)
-}
-
-fn source_gdi_name(path: &DisplayConfigPathInfo) -> String {
-    let mut req: DisplayConfigSourceDeviceName = unsafe { mem::zeroed() };
-    req.header = DisplayConfigDeviceInfoHeader {
-        kind: DC_GET_SOURCE_NAME,
-        size: mem::size_of::<DisplayConfigSourceDeviceName>() as u32,
-        adapter_id: path.source_info.adapter_id,
-        id: path.source_info.id,
-    };
-    let rc = unsafe { DisplayConfigGetDeviceInfo(&mut req as *mut _ as *mut c_void) };
-    if rc == ERROR_SUCCESS_CODE {
-        win::from_wide(&req.view_gdi_device_name)
-    } else {
-        String::new()
-    }
-}
-
-fn target_info_names(adapter_id: Luid, target_id: u32) -> (String, String) {
-    let mut req: DisplayConfigTargetDeviceName = unsafe { mem::zeroed() };
-    req.header = DisplayConfigDeviceInfoHeader {
-        kind: DC_GET_TARGET_NAME,
-        size: mem::size_of::<DisplayConfigTargetDeviceName>() as u32,
-        adapter_id,
-        id: target_id,
-    };
-    let rc = unsafe { DisplayConfigGetDeviceInfo(&mut req as *mut _ as *mut c_void) };
-    if rc == ERROR_SUCCESS_CODE {
-        (
-            win::from_wide(&req.monitor_friendly_device_name),
-            win::from_wide(&req.monitor_device_path),
-        )
-    } else {
-        (String::new(), String::new())
-    }
-}
-
-fn is_target_titan(adapter_id: Luid, target_id: u32) -> bool {
-    let (friendly, path) = target_info_names(adapter_id, target_id);
-    let f_up = friendly.to_ascii_uppercase();
-    let p_up = path.to_ascii_uppercase();
-    f_up.contains("P275MV") || p_up.contains("LHC907D")
-}
-
-fn is_hdr_supported(path: &DisplayConfigPathInfo) -> bool {
-    try_get_hdr_state(path.target_info.adapter_id, path.target_info.id)
-        .is_some_and(|(supported, _, _)| supported)
-}
-
-fn is_primary_path(path: &DisplayConfigPathInfo, modes: &[DisplayConfigModeInfo]) -> bool {
-    let idx = path.source_info.mode_info_idx;
-    if idx == DISPLAYCONFIG_PATH_MODE_IDX_INVALID || idx as usize >= modes.len() {
-        return false;
-    }
-    let mode = &modes[idx as usize];
-    if mode.info_type != DISPLAYCONFIG_MODE_INFO_TYPE_SOURCE {
-        return false;
-    }
-    let pos_x = (mode.union_words[1] >> 32) as i32;
-    let pos_y = (mode.union_words[2] & 0xFFFF_FFFF) as i32;
-    pos_x == 0 && pos_y == 0
-}
-
-fn try_get_hdr_state(adapter_id: Luid, target_id: u32) -> Option<(bool, bool, bool)> {
-    let api_mode = HDR_API_MODE.load(Ordering::Relaxed);
-    if api_mode != 0 {
-        let mut info2: DisplayConfigGetAdvancedColorInfo2 = unsafe { mem::zeroed() };
-        info2.header = DisplayConfigDeviceInfoHeader {
-            kind: DC_GET_ADVANCED_COLOR_INFO_2,
-            size: mem::size_of::<DisplayConfigGetAdvancedColorInfo2>() as u32,
-            adapter_id,
-            id: target_id,
-        };
-        let rc = unsafe { DisplayConfigGetDeviceInfo(&mut info2 as *mut _ as *mut c_void) };
-        if rc == ERROR_SUCCESS_CODE {
-            HDR_API_MODE.store(1, Ordering::Relaxed);
-            let supported = (info2.value & 0x10) != 0;
-            let enabled = supported && ((info2.value & 0x20) != 0 || info2.active_color_mode == 2);
-            return Some((supported, enabled, true));
-        }
-        if api_mode == -1
-            && (rc == ERROR_INVALID_PARAMETER_CODE || rc == ERROR_NOT_SUPPORTED_CODE)
-            && !is_win11_24h2_or_newer()
-        {
-            HDR_API_MODE.store(0, Ordering::Relaxed);
-        }
-        if HDR_API_MODE.load(Ordering::Relaxed) == 1 {
-            return None;
-        }
-    }
-
-    let mut info: DisplayConfigGetAdvancedColorInfo = unsafe { mem::zeroed() };
-    info.header = DisplayConfigDeviceInfoHeader {
-        kind: DC_GET_ADVANCED_COLOR_INFO,
-        size: mem::size_of::<DisplayConfigGetAdvancedColorInfo>() as u32,
-        adapter_id,
-        id: target_id,
-    };
-    let rc = unsafe { DisplayConfigGetDeviceInfo(&mut info as *mut _ as *mut c_void) };
-    if rc != ERROR_SUCCESS_CODE {
-        return None;
-    }
-    let supported = (info.value & 0x1) != 0;
-    let enabled = supported && (info.value & 0x2) != 0;
-    Some((supported, enabled, false))
-}
-
-fn matching_paths<'a>(
-    paths: &'a [DisplayConfigPathInfo],
-    modes: &[DisplayConfigModeInfo],
-    connector: Option<&str>,
-) -> Vec<&'a DisplayConfigPathInfo> {
-    if let Some(conn) = connector.filter(|c| !c.is_empty()) {
-        let by_conn: Vec<_> = paths
-            .iter()
-            .filter(|p| source_gdi_name(p).eq_ignore_ascii_case(conn))
-            .collect();
-        // Trust the GDI connector name only when it still points to our monitor (or supports HDR);
-        // Windows may swap `\\.\DISPLAY1`/`\\.\DISPLAY2` after sleep/reconnect before DDC re-binds.
-        let conn_is_titan = by_conn
-            .iter()
-            .any(|p| is_target_titan(p.target_info.adapter_id, p.target_info.id));
-        if conn_is_titan {
-            return by_conn;
-        }
-        let titan_paths: Vec<_> = paths
-            .iter()
-            .filter(|p| is_target_titan(p.target_info.adapter_id, p.target_info.id))
-            .collect();
-        if !titan_paths.is_empty() {
-            return titan_paths;
-        }
-        if by_conn.iter().any(|p| is_hdr_supported(p)) {
-            return by_conn;
-        }
-    } else {
-        let titan_paths: Vec<_> = paths
-            .iter()
-            .filter(|p| is_target_titan(p.target_info.adapter_id, p.target_info.id))
-            .collect();
-        if !titan_paths.is_empty() {
-            return titan_paths;
-        }
-    }
-    let by_primary: Vec<_> = paths
-        .iter()
-        .filter(|p| is_primary_path(p, modes) && is_hdr_supported(p))
-        .collect();
-    if !by_primary.is_empty() {
-        return by_primary;
-    }
-    let by_hdr: Vec<_> = paths.iter().filter(|p| is_hdr_supported(p)).collect();
-    if !by_hdr.is_empty() {
-        return by_hdr;
-    }
-    paths.iter().collect()
-}
-
-/// Queries whether HDR is supported and currently enabled on the target monitor.
-pub fn query_hdr(connector: Option<&str>) -> Option<(bool, bool)> {
-    let (paths, modes) = query_active_paths().ok()?;
-    for path in matching_paths(&paths, &modes, connector) {
-        if let Some((supported, enabled, _)) = try_get_hdr_state(path.target_info.adapter_id, path.target_info.id) {
-            return Some((supported, enabled));
-        }
-    }
-    None
-}
-
-/// Enables or disables Windows HDR on the target monitor via DisplayConfig.
-pub fn set_hdr(connector: Option<&str>, enable: bool) -> Result<(), String> {
-    let (paths, modes) = query_active_paths().map_err(|rc| format!("QueryDisplayConfig failed ({rc})"))?;
-    let mut switched_any = false;
-    let mut last_error = None;
-    let mut seen_targets = HashSet::new();
-
-    for path in matching_paths(&paths, &modes, connector) {
-        let key = (
-            path.target_info.adapter_id.low_part,
-            path.target_info.adapter_id.high_part,
-            path.target_info.id,
-        );
-        if !seen_targets.insert(key) {
-            continue;
-        }
-        let Some((supported, current_enabled, use_new_api)) =
-            try_get_hdr_state(path.target_info.adapter_id, path.target_info.id)
-        else {
-            continue;
-        };
-        if !supported {
-            continue;
-        }
-        if current_enabled == enable {
-            return Ok(());
-        }
-        let rc = if use_new_api {
-            let pkt = DisplayConfigSetHdrState {
-                header: DisplayConfigDeviceInfoHeader {
-                    kind: DC_SET_HDR_STATE,
-                    size: mem::size_of::<DisplayConfigSetHdrState>() as u32,
-                    adapter_id: path.target_info.adapter_id,
-                    id: path.target_info.id,
-                },
-                value: u32::from(enable),
-            };
-            unsafe { DisplayConfigSetDeviceInfo(&pkt as *const _ as *const c_void) }
-        } else {
-            let pkt = DisplayConfigSetAdvancedColorState {
-                header: DisplayConfigDeviceInfoHeader {
-                    kind: DC_SET_ADVANCED_COLOR_STATE,
-                    size: mem::size_of::<DisplayConfigSetAdvancedColorState>() as u32,
-                    adapter_id: path.target_info.adapter_id,
-                    id: path.target_info.id,
-                },
-                enable_advanced_color: u32::from(enable),
-            };
-            unsafe { DisplayConfigSetDeviceInfo(&pkt as *const _ as *const c_void) }
-        };
-        if rc == ERROR_SUCCESS_CODE {
-            switched_any = true;
-        } else {
-            last_error = Some(format!("DisplayConfigSetDeviceInfo failed ({rc})"));
-        }
-    }
-
-    if switched_any {
-        broadcast_display_change();
-        Ok(())
-    } else {
-        Err(last_error.unwrap_or_else(|| "No active HDR-capable display found".to_string()))
-    }
-}
-
-fn broadcast_display_change() {
-    unsafe {
-        let width = GetSystemMetrics(SM_CXSCREEN) & 0xFFFF;
-        let height = GetSystemMetrics(SM_CYSCREEN) & 0xFFFF;
-        let lparam = ((height as isize) << 16) | (width as isize);
-        PostMessageW(HWND_BROADCAST, WM_DISPLAYCHANGE, 32, lparam);
-    }
-}
-
 // ───────────────────────────── Zero-polling watcher ─────────────────────────────
 
 pub enum AutoEvent {
-    Activated { profile: Option<String> },
+    Activated { profile: Option<String>, auto_hdr: bool },
     Deactivated,
 }
 
@@ -606,7 +185,7 @@ impl Watcher {
             self.unhook();
             self.clear_process_wait();
             if self.turned_on_by_us {
-                if let Err(err) = set_hdr(Some(connector), false) {
+                if let Err(err) = hdr::set_hdr(Some(connector), false) {
                     log!("[AUTO-PROFILES] restore SDR failed: {err}");
                 } else {
                     log!("[AUTO-PROFILES] disabled: restored Windows SDR");
@@ -640,7 +219,7 @@ impl Watcher {
                 return self.activate_for_app(connector, pid, &app_entry);
             }
             if self.turned_on_by_us {
-                let _ = set_hdr(Some(connector), false);
+                let _ = hdr::set_hdr(Some(connector), false);
                 self.turned_on_by_us = false;
             }
         }
@@ -652,7 +231,7 @@ impl Watcher {
         self.unhook();
         self.clear_process_wait();
         if self.turned_on_by_us {
-            let _ = set_hdr(Some(connector), false);
+            let _ = hdr::set_hdr(Some(connector), false);
             self.turned_on_by_us = false;
         }
     }
@@ -699,7 +278,7 @@ impl Watcher {
             }
         }
         if self.turned_on_by_us {
-            match set_hdr(Some(connector), false) {
+            match hdr::set_hdr(Some(connector), false) {
                 Ok(()) => log!("[AUTO-PROFILES] monitored app exited: restored Windows SDR"),
                 Err(err) => log!("[AUTO-PROFILES] restore SDR failed: {err}"),
             }
@@ -741,9 +320,9 @@ impl Watcher {
         self.active_profile = app_entry.profile.clone();
 
         if app_entry.auto_hdr {
-            let hdr_already_on = query_hdr(Some(connector)).is_some_and(|(_, on)| on);
+            let hdr_already_on = hdr::query_hdr(Some(connector)).is_some_and(|(_, on)| on);
             if !hdr_already_on {
-                match set_hdr(Some(connector), true) {
+                match hdr::set_hdr(Some(connector), true) {
                     Ok(()) => {
                         self.turned_on_by_us = true;
                         log!("[AUTO-PROFILES] enabled Windows HDR for {} (pid {pid})", app_entry.name);
@@ -759,6 +338,7 @@ impl Watcher {
 
         Some(AutoEvent::Activated {
             profile: app_entry.profile.clone(),
+            auto_hdr: app_entry.auto_hdr,
         })
     }
 }
@@ -1235,15 +815,15 @@ fn read_reg_string(root: HKEY, subkey: Option<&str>, value_name: Option<&str>) -
 }
 
 /// Opens a native Windows file chooser dialog filtered to `.exe` files.
-pub fn browse_exe(owner: HWND, title: &str) -> Option<(String, String, String)> {
+pub fn browse_exe(owner: HWND, title: &str, lang: AppLang) -> Option<(String, String, String)> {
     const OFN_FILEMUSTEXIST: u32 = 0x0000_1000;
     const OFN_PATHMUSTEXIST: u32 = 0x0000_0800;
     const OFN_NOCHANGEDIR: u32 = 0x0000_0008;
 
     let mut file_buf = vec![0u16; 1024];
-    let filter: Vec<u16> = "Executables (*.exe)\0*.exe\0All files (*.*)\0*.*\0\0"
-        .encode_utf16()
-        .collect();
+    let executables = i18n::tr(&lang, "Programy (*.exe)");
+    let all_files = i18n::tr(&lang, "Wszystkie pliki (*.*)");
+    let filter: Vec<u16> = format!("{executables}\0*.exe\0{all_files}\0*.*\0\0").encode_utf16().collect();
     let title_w = win::wide(title);
     let mut ofn: OpenFileNameW = unsafe { mem::zeroed() };
     ofn.l_struct_size = mem::size_of::<OpenFileNameW>() as u32;
@@ -1278,19 +858,6 @@ mod tests {
     use super::*;
 
     #[test]
-    fn abi_struct_sizes_match_windows_displayconfig() {
-        assert_eq!(mem::size_of::<DisplayConfigDeviceInfoHeader>(), 20);
-        assert_eq!(mem::size_of::<DisplayConfigGetAdvancedColorInfo>(), 32);
-        assert_eq!(mem::size_of::<DisplayConfigGetAdvancedColorInfo2>(), 36);
-        assert_eq!(mem::size_of::<DisplayConfigSetAdvancedColorState>(), 24);
-        assert_eq!(mem::size_of::<DisplayConfigSetHdrState>(), 24);
-        assert_eq!(mem::size_of::<DisplayConfigPathInfo>(), 72);
-        assert_eq!(mem::size_of::<DisplayConfigModeInfo>(), 64);
-        assert_eq!(mem::size_of::<DisplayConfigSourceDeviceName>(), 84);
-        assert_eq!(mem::size_of::<DisplayConfigTargetDeviceName>(), 420);
-    }
-
-    #[test]
     fn process_matching_and_steam_parsing() {
         let apps = vec![AutoProfileApp {
             name: "Cyberpunk 2077".into(),
@@ -1316,8 +883,7 @@ mod tests {
     }
 
     #[test]
-    fn discovery_runs_and_hdr_query_does_not_panic() {
+    fn discovery_runs() {
         let _ = discover_installed_apps();
-        let _ = query_hdr(None);
     }
 }

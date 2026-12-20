@@ -15,6 +15,7 @@ mod auto_hdr;
 mod cache_store;
 mod ddc;
 mod brightness_curve;
+mod hdr;
 mod i18n;
 mod linked;
 mod monitor;

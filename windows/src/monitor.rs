@@ -1064,6 +1064,16 @@ pub fn filter_profile_values(values: HashMap<u8, u16>) -> HashMap<u8, u16> {
         .collect()
 }
 
+/// Applies profile filtering for automatic events. When Auto HDR owns the transition, the monitor HDR register
+/// must not be written by the picture profile after Windows HDR has been enabled.
+pub fn filter_auto_profile_values(values: HashMap<u8, u16>, auto_hdr: bool) -> HashMap<u8, u16> {
+    let mut values = filter_profile_values(values);
+    if auto_hdr {
+        values.remove(&VCP_HDR);
+    }
+    values
+}
+
 /// Settings read per worker step, so user commands are not delayed by a long read.
 const READ_CHUNK: usize = 4;
 /// Pause after a reset before its results are read back.
@@ -1949,5 +1959,14 @@ mod tests {
         ] {
             assert!(!is_profile_setting(excluded), "0x{excluded:02X} must stay out of profiles");
         }
+    }
+
+    #[test]
+    fn auto_hdr_profile_never_writes_monitor_hdr() {
+        let values = HashMap::from([(VCP_HDR, 1), (VCP_BRIGHTNESS, 50)]);
+        let filtered = filter_auto_profile_values(values.clone(), true);
+        assert!(!filtered.contains_key(&VCP_HDR));
+        assert_eq!(filtered.get(&VCP_BRIGHTNESS), Some(&50));
+        assert_eq!(filter_auto_profile_values(values, false).get(&VCP_HDR), Some(&1));
     }
 }

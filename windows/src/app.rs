@@ -543,7 +543,7 @@ pub fn refresh_windows_hdr(app: &mut App) {
     } else {
         Some(app.connector.as_str())
     };
-    app.windows_hdr_active = crate::auto_hdr::query_hdr(conn).is_some_and(|(_, on)| on);
+    app.windows_hdr_active = crate::hdr::query_hdr(conn).is_some_and(|(_, on)| on);
 }
 
 // ───────────────────────────── worker messages ─────────────────────────────
@@ -875,7 +875,7 @@ pub fn handle_auto_profile_exit(app: &mut App) {
 
 fn apply_auto_event(app: &mut App, event: Option<crate::auto_hdr::AutoEvent>) {
     match event {
-        Some(crate::auto_hdr::AutoEvent::Activated { profile }) => {
+        Some(crate::auto_hdr::AutoEvent::Activated { profile, auto_hdr }) => {
             refresh_windows_hdr(app);
             if let Some(name) = profile {
                 let prev = app.pre_app_state.is_none().then(|| {
@@ -884,7 +884,7 @@ fn apply_auto_event(app: &mut App, event: Option<crate::auto_hdr::AutoEvent>) {
                         monitor::filter_profile_values(app.state.clone()),
                     )
                 });
-                if select_profile(app, Some(&name))
+                if select_profile_impl(app, Some(&name), auto_hdr)
                     && let Some(prev) = prev
                 {
                     app.pre_app_state = Some(prev);
@@ -935,6 +935,10 @@ pub fn apply_profile_by_user(app: &mut App, name: Option<&str>) -> bool {
 
 /// Applies a saved named profile immediately to the monitor, skipping unchanged settings.
 pub fn select_profile(app: &mut App, name: Option<&str>) -> bool {
+    select_profile_impl(app, name, false)
+}
+
+fn select_profile_impl(app: &mut App, name: Option<&str>, skip_monitor_hdr: bool) -> bool {
     let Some(target_name) = name else {
         app.settings.active_profile = None;
         app.profile_dirty = false;
@@ -951,6 +955,7 @@ pub fn select_profile(app: &mut App, name: Option<&str>) -> bool {
     else {
         return false;
     };
+    let values = monitor::filter_auto_profile_values(values, skip_monitor_hdr);
     app.settings.active_profile = Some(target_name.to_string());
     app.profile_dirty = false;
     app.save_settings();
